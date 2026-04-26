@@ -1,0 +1,1498 @@
+import React, { useMemo, useState } from "react";
+import { motion } from "framer-motion";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+
+function Icon({ name, className = "h-5 w-5" }) {
+  const common = {
+    className,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 2,
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    "aria-hidden": true,
+  };
+
+  switch (name) {
+    case "check":
+      return <svg {...common}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><path d="m9 11 3 3L22 4" /></svg>;
+    case "circle":
+      return <svg {...common}><circle cx="12" cy="12" r="10" /></svg>;
+    case "file":
+      return <svg {...common}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /><path d="M8 13h8" /><path d="M8 17h8" /><path d="M8 9h2" /></svg>;
+    case "presentation":
+      return <svg {...common}><path d="M3 4h18" /><path d="M4 4v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4" /><path d="m12 16-4 4" /><path d="m12 16 4 4" /><path d="M8 10h8" /></svg>;
+    case "clipboard":
+      return <svg {...common}><path d="M9 5h6" /><path d="M9 3h6a2 2 0 0 1 2 2v1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h1V5a2 2 0 0 1 2-2z" /><path d="m9 14 2 2 4-5" /></svg>;
+    case "shield":
+      return <svg {...common}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" /><path d="m9 12 2 2 4-4" /></svg>;
+    case "home":
+      return <svg {...common}><path d="m3 11 9-8 9 8" /><path d="M5 10v10h14V10" /><path d="M9 20v-6h6v6" /></svg>;
+    case "chart":
+      return <svg {...common}><path d="M3 3v18h18" /><path d="M7 16v-5" /><path d="M12 16V7" /><path d="M17 16v-8" /></svg>;
+    case "user":
+      return <svg {...common}><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>;
+    case "lock":
+      return <svg {...common}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>;
+    case "alert":
+      return <svg {...common}><circle cx="12" cy="12" r="10" /><path d="M12 8v5" /><path d="M12 16h.01" /></svg>;
+    case "arrowRight":
+      return <svg {...common}><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>;
+    case "reset":
+      return <svg {...common}><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 3v6h6" /></svg>;
+    case "upload":
+      return <svg {...common}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m17 8-5-5-5 5" /><path d="M12 3v12" /></svg>;
+    case "tax":
+      return <svg {...common}><path d="M6 2h9l5 5v15H6z" /><path d="M14 2v6h6" /><path d="M9 13h6" /><path d="M9 17h3" /><path d="M8 9h2" /></svg>;
+    case "certificate":
+      return <svg {...common}><circle cx="12" cy="8" r="5" /><path d="M8.5 12.5 7 22l5-3 5 3-1.5-9.5" /></svg>;
+    case "idCard":
+      return <svg {...common}><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="2" /><path d="M6 16c.7-2 5.3-2 6 0" /><path d="M14 9h4" /><path d="M14 13h4" /><path d="M14 17h3" /></svg>;
+    case "vehicle":
+      return <svg {...common}><path d="M5 17h14" /><path d="M6 17l1-6h10l1 6" /><path d="M8 11l1.5-4h5L16 11" /><circle cx="8" cy="17" r="2" /><circle cx="16" cy="17" r="2" /></svg>;
+    case "users":
+      return <svg {...common}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>;
+    case "hardhat":
+      return <svg {...common}><path d="M2 18h20" /><path d="M4 18v-2a8 8 0 0 1 16 0v2" /><path d="M9 10v8" /><path d="M15 10v8" /><path d="M12 6v4" /></svg>;
+    case "briefcase":
+      return <svg {...common}><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /><path d="M3 12h18" /></svg>;
+    default:
+      return null;
+  }
+}
+
+const steps = [
+  { id: "welcome", title: "Welcome", short: "Start here", icon: "home", description: "Employee lands on the secure orientation homepage and sees a clear step-by-step path." },
+  { id: "policies", title: "Review Policies", short: "Read policies", icon: "file", description: "Employee reviews required company policies in read-only format." },
+  { id: "acknowledge", title: "Acknowledge", short: "Confirm review", icon: "shield", description: "Employee confirms they have reviewed and understood the policies." },
+  
+  { id: "taxDocs", title: "Tax Documents", short: "Upload TD1 forms", icon: "tax", description: "Employee uploads Canadian federal and provincial tax documentation for payroll review." },
+  { id: "trainingRecords", title: "Training Records", short: "Upload certificates", icon: "certificate", description: "Employee uploads required training certificates for HR or safety review." },
+  { id: "presentation", title: "Orientation PowerPoint", short: "View deck", icon: "presentation", description: "Employee reviews the embedded orientation presentation before continuing." },
+  { id: "quiz", title: "Knowledge Check", short: "Complete quiz", icon: "clipboard", description: "Employee completes a short quiz. Passing score updates the orientation tracking list." },
+  { id: "complete", title: "Complete", short: "Finish", icon: "check", description: "Employee receives confirmation and HR can see completion status in the dashboard." },
+];
+
+const policyDocs = ["Code of Conduct", "Health & Safety Policy", "Workplace Harassment & Violence Policy", "Privacy & Confidentiality Policy", "IT Acceptable Use Policy"];
+const requiredGovernmentIdDocs = ["Approved Government ID"];
+const requiredTaxDocs = ["Federal TD1 Personal Tax Credits Return", "Provincial / Territorial TD1 Form"];
+const requiredTrainingRecords = ["Site Safety Orientation Certificate", "WHMIS / Hazard Communication Certificate", "Role-Specific Training Certificate"];
+const provinces = ["Alberta", "British Columbia", "Manitoba", "New Brunswick", "Newfoundland and Labrador", "Northwest Territories", "Nova Scotia", "Nunavut", "Ontario", "Prince Edward Island", "Quebec", "Saskatchewan", "Yukon"];
+const hiringRoles = ["Field Worker", "Equipment Operator", "Site Supervisor", "Safety Coordinator", "Administrative Support", "Maintenance Technician", "Project Manager"];
+const unionTrades = ["Scaffolder", "Insulator", "Rope Access", "Coating and Sandblasting", "Millwright", "Ironworker", "Welder", "Labourer"];
+const tradeLevels = ["1st Year", "2nd Year", "3rd Year", "4th Year", "Journeyperson"];
+const demoRoles = ["Worker", "HR", "HSE", "Supervisor"];
+const trainingTypes = ["Site Safety Orientation", "WHMIS / Hazard Communication", "Fall Protection", "Confined Space", "H2S Alive", "First Aid", "Hot Work / Welding Safety", "Equipment Operator Competency", "Supervisor Safety Leadership", "Rope Access Certification"];
+const trainingStatuses = ["Submitted", "Pending Review", "Approved", "Rejected", "Expired", "Expiring Soon"];
+
+function trainingRecordHasRequiredFields(record) {
+  if (!record || !String(record.issueDate || "").trim()) return false;
+  if (record.expires === "yes" && !String(record.expiryDate || "").trim()) return false;
+  return true;
+}
+
+const demoWorkers = [
+  {
+    id: 1,
+    name: "Alex Employee",
+    site: "Site 12",
+    province: "Alberta",
+    role: "Field Worker",
+    status: "In Progress",
+    profile: "Complete",
+    policies: "Acknowledged",
+    governmentId: "Uploaded",
+    driverAbstract: "Not Required",
+    tax: "Submitted",
+    training: "Pending Review",
+    hse: "Pending",
+    supervisor: "Pending",
+    startDate: "2026-05-06",
+    manager: "Chris Supervisor",
+    workerEmail: "alex.employee@company.com",
+    personalEmail: "alex.personal@example.com",
+    phone: "555-555-0100",
+    union: "No",
+    trade: "—",
+    tradeLevel: "—",
+    emergencyContact: "Sam Contact · 555-555-0199",
+    blockers: ["Training certificate awaiting HSE review"],
+    trainingRecords: [
+      { id: 101, type: "Site Safety Orientation", issueDate: "2026-04-28", expires: "yes", expiryDate: "2027-04-28", status: "Pending Review", reviewer: "Unassigned", notes: "Uploaded by worker", documentName: "Alex_Site_Safety_Orientation.pdf" },
+      { id: 102, type: "WHMIS / Hazard Communication", issueDate: "2026-04-20", expires: "yes", expiryDate: "2029-04-20", status: "Approved", reviewer: "HSE Admin", notes: "Certificate verified", documentName: "Alex_WHMIS_Certificate.pdf" },
+    ],
+  },
+  {
+    id: 2,
+    name: "Jamie Smith",
+    site: "Site 08",
+    province: "Saskatchewan",
+    role: "Welder",
+    status: "Follow-up Required",
+    profile: "Complete",
+    policies: "Missing",
+    governmentId: "Uploaded",
+    driverAbstract: "Submitted",
+    tax: "Submitted",
+    training: "Rejected",
+    hse: "Action Required",
+    supervisor: "Pending",
+    startDate: "2026-05-08",
+    manager: "Dana Lead",
+    workerEmail: "jamie.smith@company.com",
+    personalEmail: "jamie.personal@example.com",
+    phone: "555-555-0111",
+    union: "Yes",
+    trade: "Welder",
+    tradeLevel: "Journeyperson",
+    emergencyContact: "Pat Smith · 555-555-0188",
+    blockers: ["Policy acknowledgement missing", "Training certificate rejected"],
+    trainingRecords: [
+      { id: 201, type: "Site Safety Orientation", issueDate: "2026-04-18", expires: "yes", expiryDate: "2027-04-18", status: "Approved", reviewer: "HSE Admin", notes: "Verified", documentName: "Jamie_Site_Safety_Orientation.pdf" },
+      { id: 202, type: "Hot Work / Welding Safety", issueDate: "2024-01-15", expires: "yes", expiryDate: "2026-01-15", status: "Rejected", reviewer: "HSE Admin", notes: "Expired certificate", documentName: "Jamie_Hot_Work_Welding.pdf" },
+    ],
+  },
+  {
+    id: 3,
+    name: "Morgan Lee",
+    site: "Site 21",
+    province: "British Columbia",
+    role: "Site Supervisor",
+    status: "Complete",
+    profile: "Complete",
+    policies: "Acknowledged",
+    governmentId: "Uploaded",
+    driverAbstract: "Approved",
+    tax: "Submitted",
+    training: "Approved",
+    hse: "Approved",
+    supervisor: "Approved",
+    startDate: "2026-05-01",
+    manager: "Regional Ops",
+    workerEmail: "morgan.lee@company.com",
+    personalEmail: "morgan.personal@example.com",
+    phone: "555-555-0122",
+    union: "No",
+    trade: "—",
+    tradeLevel: "—",
+    emergencyContact: "Robin Lee · 555-555-0177",
+    blockers: [],
+    trainingRecords: [
+      { id: 301, type: "Site Safety Orientation", issueDate: "2026-04-10", expires: "yes", expiryDate: "2027-04-10", status: "Approved", reviewer: "HSE Admin", notes: "Verified", documentName: "Morgan_Site_Safety_Orientation.pdf" },
+      { id: 302, type: "Supervisor Safety Leadership", issueDate: "2026-03-20", expires: "yes", expiryDate: "2028-03-20", status: "Approved", reviewer: "HSE Admin", notes: "Verified", documentName: "Morgan_Supervisor_Safety_Leadership.pdf" },
+    ],
+  },
+  {
+    id: 4,
+    name: "Taylor Green",
+    site: "Site 03",
+    province: "Alberta",
+    role: "Scaffolder",
+    status: "In Progress",
+    profile: "Incomplete",
+    policies: "Acknowledged",
+    governmentId: "Missing",
+    driverAbstract: "Required",
+    tax: "Missing",
+    training: "Submitted",
+    hse: "Pending",
+    supervisor: "Pending",
+    startDate: "2026-05-10",
+    manager: "Chris Supervisor",
+    workerEmail: "taylor.green@company.com",
+    personalEmail: "taylor.personal@example.com",
+    phone: "555-555-0133",
+    union: "Yes",
+    trade: "Scaffolder",
+    tradeLevel: "2nd Year",
+    emergencyContact: "Jordan Green · 555-555-0166",
+    blockers: ["Profile incomplete", "Government ID missing", "Tax documents missing"],
+    trainingRecords: [
+      { id: 401, type: "Site Safety Orientation", issueDate: "2026-04-30", expires: "yes", expiryDate: "2027-04-30", status: "Submitted", reviewer: "Unassigned", notes: "Awaiting review", documentName: "Taylor_Site_Safety_Orientation.pdf" },
+      { id: 402, type: "Fall Protection", issueDate: "2025-05-01", expires: "yes", expiryDate: "2026-05-01", status: "Expiring Soon", reviewer: "HSE Admin", notes: "Renewal required soon", documentName: "Taylor_Fall_Protection.pdf" },
+    ],
+  },
+  {
+    id: 5,
+    name: "Riley Chen",
+    site: "Site 12",
+    province: "Alberta",
+    role: "Equipment Operator",
+    status: "Ready for Review",
+    profile: "Complete",
+    policies: "Acknowledged",
+    governmentId: "Uploaded",
+    driverAbstract: "Pending Review",
+    tax: "Submitted",
+    training: "Approved",
+    hse: "Approved",
+    supervisor: "Pending",
+    startDate: "2026-05-13",
+    manager: "Chris Supervisor",
+    workerEmail: "riley.chen@company.com",
+    personalEmail: "riley.personal@example.com",
+    phone: "555-555-0144",
+    union: "No",
+    trade: "—",
+    tradeLevel: "—",
+    emergencyContact: "Casey Chen · 555-555-0155",
+    blockers: ["Driver abstract awaiting HR review", "Supervisor approval pending"],
+    trainingRecords: [
+      { id: 501, type: "Site Safety Orientation", issueDate: "2026-04-25", expires: "yes", expiryDate: "2027-04-25", status: "Approved", reviewer: "HSE Admin", notes: "Verified", documentName: "Riley_Site_Safety_Orientation.pdf" },
+      { id: 502, type: "Equipment Operator Competency", issueDate: "2026-04-26", expires: "yes", expiryDate: "2028-04-26", status: "Approved", reviewer: "HSE Admin", notes: "Verified", documentName: "Riley_Equipment_Operator_Competency.pdf" },
+    ],
+  },
+];
+
+const emptyProfile = {
+  workerName: "",
+  address: "",
+  personalEmail: "",
+  cellPhone: "",
+  homePhone: "",
+  emergencyContactName: "",
+  emergencyContactRelationship: "",
+  emergencyContactPhone: "",
+  hiredRole: "",
+  unionRole: "",
+  unionLocalDetails: "",
+  unionTrade: "",
+  unionTradeLevel: "",
+  unionId: "",
+  governmentIdUploaded: false,
+  drivingPrivileges: "",
+  drivingProvince: "",
+  driversAbstractComplete: false,
+};
+
+const quizQuestions = [
+  { q: "What should you do after reviewing company policies?", options: ["Ignore them", "Acknowledge that you reviewed them", "Download and edit them"], correct: 1 },
+  { q: "Who can edit policy documents?", options: ["All employees", "HR/Admin users only", "Anyone with the link"], correct: 1 },
+  { q: "What happens after passing the knowledge check?", options: ["The orientation record is updated", "Nothing", "The policy library is deleted"], correct: 0 },
+];
+
+function calculateQuizScore(selectedAnswers, questions = quizQuestions) {
+  if (!Array.isArray(questions) || questions.length === 0) return 0;
+  let correct = 0;
+  questions.forEach((question, index) => {
+    if (selectedAnswers[index] === question.correct) correct += 1;
+  });
+  return Math.round((correct / questions.length) * 100);
+}
+
+function getCompletionPercent(currentIndex, totalSteps = steps.length) {
+  if (!Number.isFinite(currentIndex) || totalSteps <= 1) return 0;
+  const safeIndex = Math.max(0, Math.min(currentIndex, totalSteps - 1));
+  return Math.round((safeIndex / (totalSteps - 1)) * 100);
+}
+
+function areRequiredItemsComplete(items, completedMap) {
+  return items.every((item) => completedMap?.[item] === true);
+}
+
+function isProfileComplete(profile) {
+  const requiredFields = ["workerName", "address", "personalEmail", "cellPhone", "emergencyContactName", "emergencyContactRelationship", "emergencyContactPhone", "hiredRole", "unionRole"];
+  const baseComplete = requiredFields.every((field) => String(profile[field] || "").trim().length > 0);
+  if (!baseComplete) return false;
+
+  if (profile.unionRole === "yes") {
+    const unionComplete = Boolean(String(profile.unionLocalDetails || "").trim() && String(profile.unionTrade || "").trim() && String(profile.unionTradeLevel || "").trim());
+    if (!unionComplete) return false;
+  }
+
+  if (profile.governmentIdUploaded !== true || !profile.drivingPrivileges) return false;
+
+  if (profile.drivingPrivileges === "yes") {
+    return String(profile.drivingProvince || "").trim().length > 0 && profile.driversAbstractComplete === true;
+  }
+
+  return true;
+}
+
+function isGovernmentIdStepComplete({ governmentIdDocs, drivingPrivileges, drivingProvince, driversAbstractComplete }) {
+  const idUploaded = areRequiredItemsComplete(requiredGovernmentIdDocs, governmentIdDocs || {});
+  if (!idUploaded || !drivingPrivileges) return false;
+  if (drivingPrivileges === "yes") {
+    return String(drivingProvince || "").trim().length > 0 && driversAbstractComplete === true;
+  }
+  return true;
+}
+
+function getInitialOrientationState() {
+  return {
+    isAuthenticated: false,
+    profileComplete: false,
+    profile: { ...emptyProfile },
+    currentIndex: 0,
+    reviewed: false,
+    acknowledged: false,
+    governmentIdDocs: {},
+    drivingPrivileges: "",
+    drivingProvince: "",
+    driversAbstractComplete: false,
+    taxDocs: {},
+    trainingRecords: {},
+    selected: {},
+    score: null,
+  };
+}
+
+function makeCompleteProfile(overrides = {}) {
+  return {
+    ...emptyProfile,
+    workerName: "Alex Employee",
+    address: "123 Main Street",
+    personalEmail: "alex.personal@example.com",
+    cellPhone: "555-555-0100",
+    emergencyContactName: "Sam Contact",
+    emergencyContactRelationship: "Spouse",
+    emergencyContactPhone: "555-555-0199",
+    hiredRole: "Field Worker",
+    unionRole: "no",
+    governmentIdUploaded: true,
+    drivingPrivileges: "no",
+    ...overrides,
+  };
+}
+
+function runRuntimeTests() {
+  const tests = [
+    { name: "Quiz score is 100 when all answers are correct", actual: calculateQuizScore({ 0: 1, 1: 1, 2: 0 }), expected: 100 },
+    { name: "Quiz score rounds correctly for two of three correct answers", actual: calculateQuizScore({ 0: 1, 1: 1, 2: 2 }), expected: 67 },
+    { name: "Quiz score is 0 when no answers are selected", actual: calculateQuizScore({}), expected: 0 },
+    { name: "Progress clamps below zero", actual: getCompletionPercent(-2), expected: 0 },
+    { name: "Progress reaches 100 on final step", actual: getCompletionPercent(8, 9), expected: 100 },
+    { name: "Required upload checklist returns true when all items are complete", actual: areRequiredItemsComplete(["A", "B"], { A: true, B: true }), expected: true },
+    { name: "Required upload checklist returns false when one item is missing", actual: areRequiredItemsComplete(["A", "B"], { A: true }), expected: false },
+    { name: "Government ID step is complete when ID uploaded and no driving privileges needed", actual: isGovernmentIdStepComplete({ governmentIdDocs: { "Approved Government ID": true }, drivingPrivileges: "no", drivingProvince: "", driversAbstractComplete: false }), expected: true },
+    { name: "Government ID step requires province and abstract when driving privileges are needed", actual: isGovernmentIdStepComplete({ governmentIdDocs: { "Approved Government ID": true }, drivingPrivileges: "yes", drivingProvince: "", driversAbstractComplete: false }), expected: false },
+    { name: "Government ID step is complete when driving abstract is completed", actual: isGovernmentIdStepComplete({ governmentIdDocs: { "Approved Government ID": true }, drivingPrivileges: "yes", drivingProvince: "Alberta", driversAbstractComplete: true }), expected: true },
+    { name: "Initial mock site starts unauthenticated", actual: getInitialOrientationState().isAuthenticated, expected: false },
+    { name: "Initial mock site starts at the welcome step after login", actual: getInitialOrientationState().currentIndex, expected: 0 },
+    { name: "Initial profile is incomplete", actual: getInitialOrientationState().profileComplete, expected: false },
+    { name: "Profile completion requires mandatory fields", actual: isProfileComplete(makeCompleteProfile()), expected: true },
+    { name: "Profile completion works for non-union roles", actual: isProfileComplete(makeCompleteProfile({ unionRole: "no" })), expected: true },
+    { name: "Profile completion fails without union yes/no selection", actual: isProfileComplete(makeCompleteProfile({ unionRole: "" })), expected: false },
+    { name: "Profile completion fails without selected role", actual: isProfileComplete(makeCompleteProfile({ hiredRole: "" })), expected: false },
+    { name: "Profile completion fails without government ID upload", actual: isProfileComplete(makeCompleteProfile({ governmentIdUploaded: false })), expected: false },
+    { name: "Profile completion fails without driving privileges answer", actual: isProfileComplete(makeCompleteProfile({ drivingPrivileges: "" })), expected: false },
+    { name: "Profile completion requires province and abstract when driving privileges are needed", actual: isProfileComplete(makeCompleteProfile({ drivingPrivileges: "yes", drivingProvince: "", driversAbstractComplete: false })), expected: false },
+    { name: "Profile completion works when driving abstract is complete", actual: isProfileComplete(makeCompleteProfile({ drivingPrivileges: "yes", drivingProvince: "Alberta", driversAbstractComplete: true })), expected: true },
+    { name: "Union role requires local details when yes", actual: isProfileComplete(makeCompleteProfile({ unionRole: "yes" })), expected: false },
+    { name: "Union role requires trade when yes", actual: isProfileComplete(makeCompleteProfile({ unionRole: "yes", unionLocalDetails: "Local 123" })), expected: false },
+    { name: "Union role requires trade level when yes", actual: isProfileComplete(makeCompleteProfile({ unionRole: "yes", unionLocalDetails: "Local 123", unionTrade: "Scaffolder" })), expected: false },
+    { name: "Union role is complete when local details, trade, and level are provided", actual: isProfileComplete(makeCompleteProfile({ unionRole: "yes", unionLocalDetails: "Local 123", unionTrade: "Scaffolder", unionTradeLevel: "Journeyperson" })), expected: true },
+    { name: "HR dashboard has worker records", actual: demoWorkers.length > 0, expected: true },
+    { name: "HR dashboard workers include blocker arrays", actual: demoWorkers.every((worker) => Array.isArray(worker.blockers)), expected: true },
+    { name: "HSE dashboard workers include training record arrays", actual: demoWorkers.every((worker) => Array.isArray(worker.trainingRecords)), expected: true },
+    { name: "HSE training type list is available", actual: trainingTypes.length > 0, expected: true },
+    { name: "HSE dashboard can calculate progress fields", actual: demoWorkers.every((worker) => typeof worker.status === "string" && typeof worker.training === "string" && typeof worker.hse === "string"), expected: true },
+    { name: "Training records require issue date", actual: trainingRecordHasRequiredFields({ issueDate: "", expires: "no", expiryDate: "" }), expected: false },
+    { name: "Training records without expiry do not require expiry date", actual: trainingRecordHasRequiredFields({ issueDate: "2026-05-01", expires: "no", expiryDate: "" }), expected: true },
+    { name: "Training records with expiry require expiry date", actual: trainingRecordHasRequiredFields({ issueDate: "2026-05-01", expires: "yes", expiryDate: "" }), expected: false },
+    { name: "Supervisor dashboard workers include supervisor status", actual: demoWorkers.every((worker) => typeof worker.supervisor === "string"), expected: true },
+    { name: "Supervisor dashboard workers include manager assignment", actual: demoWorkers.every((worker) => typeof worker.manager === "string"), expected: true },
+  ];
+
+  tests.forEach((test) => {
+    if (test.actual !== test.expected) {
+      // eslint-disable-next-line no-console
+      console.error(`[Orientation mock test failed] ${test.name}: expected ${test.expected}, got ${test.actual}`);
+    }
+  });
+}
+
+runRuntimeTests();
+
+function ProgressStep({ step, index, currentIndex, onClick }) {
+  const isComplete = index < currentIndex;
+  const isCurrent = index === currentIndex;
+  return (
+    <button onClick={() => onClick(index)} className={`flex items-center gap-3 rounded-2xl border p-3 text-left transition hover:shadow-sm ${isCurrent ? "border-slate-900 bg-slate-50" : "border-slate-200 bg-white"}`}>
+      <div className="shrink-0">{isComplete ? <Icon name="check" className="h-6 w-6" /> : isCurrent ? <Icon name={step.icon} className="h-6 w-6" /> : <Icon name="circle" className="h-6 w-6 text-slate-400" />}</div>
+      <div><div className="text-sm font-semibold text-slate-900">{step.title}</div><div className="text-xs text-slate-500">{step.short}</div></div>
+    </button>
+  );
+}
+
+function SecureLoginScreen({ onLogin }) {
+  return (
+    <div className="min-h-screen bg-slate-100 p-4 text-slate-900">
+      <div className="mx-auto grid min-h-[calc(100vh-2rem)] max-w-6xl place-items-center">
+        <Card className="w-full max-w-md rounded-3xl shadow-xl"><CardContent className="p-8">
+          <div className="mb-6 flex items-center gap-3"><div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-900 font-bold text-white">SP</div><div><div className="text-sm text-slate-500">Secure SharePoint Access</div><div className="text-xl font-bold">Employee Orientation Portal</div></div></div>
+          <div className="rounded-2xl border bg-slate-50 p-5"><div className="mb-3 flex items-center gap-2 font-semibold"><Icon name="lock" className="h-5 w-5" /> Company sign-in required</div><p className="text-sm text-slate-600">This mock screen represents Microsoft 365 / Entra ID authentication before the employee can access the secure SharePoint orientation site.</p></div>
+          <div className="mt-6 space-y-3"><label className="block text-sm font-medium text-slate-700">Work email</label><input value="alex.employee@company.com" readOnly className="w-full rounded-2xl border bg-white px-4 py-3 text-sm" /><label className="block text-sm font-medium text-slate-700">Authentication method</label><div className="rounded-2xl border bg-white px-4 py-3 text-sm text-slate-600">Password + multifactor authentication</div></div>
+          <Button onClick={onLogin} className="mt-6 w-full rounded-2xl px-6 py-6 text-base">Sign in and open SharePoint site <Icon name="arrowRight" className="ml-2 h-5 w-5" /></Button>
+          <p className="mt-4 text-xs text-slate-500">Demo only: no credentials are collected. In production, access would be controlled by Microsoft 365 security groups and conditional access policies.</p>
+        </CardContent></Card>
+      </div>
+    </div>
+  );
+}
+
+function ProfileSetupScreen({ profile, setProfile, onStartOrientation }) {
+  const complete = isProfileComplete(profile);
+  const inputClass = "w-full rounded-2xl border bg-white px-4 py-3 text-sm outline-none focus:border-slate-900";
+  const updateProfile = (field, value) => {
+    const nextProfile = { ...profile, [field]: value };
+    if (field === "unionRole" && value === "no") {
+      nextProfile.unionLocalDetails = "";
+      nextProfile.unionTrade = "";
+      nextProfile.unionTradeLevel = "";
+      nextProfile.unionId = "";
+    }
+    if (field === "drivingPrivileges" && value === "no") {
+      nextProfile.drivingProvince = "";
+      nextProfile.driversAbstractComplete = false;
+    }
+    setProfile(nextProfile);
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-100 p-4 text-slate-900"><div className="mx-auto max-w-5xl py-8"><Card className="rounded-3xl shadow-xl"><CardContent className="p-8">
+      <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-sm font-medium"><Icon name="idCard" className="h-4 w-4" /> First-time user profile</div>
+      <h1 className="text-4xl font-bold tracking-tight">Complete Your Worker Profile</h1>
+      <p className="mt-3 max-w-3xl text-slate-600">Before orientation begins, capture the employee’s basic contact, emergency contact, hired role, government ID, and driving privilege information.</p>
+      <div className="mt-8 grid gap-6 lg:grid-cols-2">
+        <div className="rounded-3xl border p-5"><h2 className="mb-4 text-lg font-semibold">Worker Information</h2><div className="space-y-4">
+          <div><label className="mb-1 block text-sm font-medium text-slate-700">Worker name *</label><input className={inputClass} value={profile.workerName} onChange={(e) => updateProfile("workerName", e.target.value)} placeholder="Alex Employee" /></div>
+          <div><label className="mb-1 block text-sm font-medium text-slate-700">Address *</label><textarea className={`${inputClass} min-h-[90px]`} value={profile.address} onChange={(e) => updateProfile("address", e.target.value)} placeholder="Street, city, province, postal code" /></div>
+          <div><label className="mb-1 block text-sm font-medium text-slate-700">Personal email address *</label><input className={inputClass} value={profile.personalEmail} onChange={(e) => updateProfile("personalEmail", e.target.value)} placeholder="name@example.com" /></div>
+          <div className="grid gap-4 md:grid-cols-2"><div><label className="mb-1 block text-sm font-medium text-slate-700">Cell phone *</label><input className={inputClass} value={profile.cellPhone} onChange={(e) => updateProfile("cellPhone", e.target.value)} placeholder="555-555-0100" /></div><div><label className="mb-1 block text-sm font-medium text-slate-700">Home phone</label><input className={inputClass} value={profile.homePhone} onChange={(e) => updateProfile("homePhone", e.target.value)} placeholder="Optional" /></div></div>
+          <div><label className="mb-1 block text-sm font-medium text-slate-700">Role being hired for *</label><select className={inputClass} value={profile.hiredRole} onChange={(e) => updateProfile("hiredRole", e.target.value)}><option value="">Select a role</option>{hiringRoles.map((role) => <option key={role} value={role}>{role}</option>)}</select></div>
+          <div><label className="mb-1 block text-sm font-medium text-slate-700">Is this a Union Role? *</label><div className="flex gap-4"><label className="flex items-center gap-2"><input type="radio" checked={profile.unionRole === "yes"} onChange={() => updateProfile("unionRole", "yes")} /> Yes</label><label className="flex items-center gap-2"><input type="radio" checked={profile.unionRole === "no"} onChange={() => updateProfile("unionRole", "no")} /> No</label></div></div>
+          {profile.unionRole === "yes" && <><div><label className="mb-1 block text-sm font-medium text-slate-700">Union Local Details *</label><input className={inputClass} value={profile.unionLocalDetails} onChange={(e) => updateProfile("unionLocalDetails", e.target.value)} placeholder="Local 123" /></div><div><label className="mb-1 block text-sm font-medium text-slate-700">Trade *</label><select className={inputClass} value={profile.unionTrade} onChange={(e) => updateProfile("unionTrade", e.target.value)}><option value="">Select a trade</option>{unionTrades.map((trade) => <option key={trade} value={trade}>{trade}</option>)}</select></div><div><label className="mb-1 block text-sm font-medium text-slate-700">Trade Level *</label><select className={inputClass} value={profile.unionTradeLevel} onChange={(e) => updateProfile("unionTradeLevel", e.target.value)}><option value="">Select level</option>{tradeLevels.map((level) => <option key={level} value={level}>{level}</option>)}</select></div><div><label className="mb-1 block text-sm font-medium text-slate-700">Union ID</label><input className={inputClass} value={profile.unionId} onChange={(e) => updateProfile("unionId", e.target.value)} placeholder="Union membership ID" /></div></>}
+        </div></div>
+        <div className="rounded-3xl border p-5"><h2 className="mb-4 text-lg font-semibold">Emergency Contact</h2><div className="space-y-4"><div><label className="mb-1 block text-sm font-medium text-slate-700">Emergency contact name *</label><input className={inputClass} value={profile.emergencyContactName} onChange={(e) => updateProfile("emergencyContactName", e.target.value)} placeholder="Contact full name" /></div><div><label className="mb-1 block text-sm font-medium text-slate-700">Relationship *</label><input className={inputClass} value={profile.emergencyContactRelationship} onChange={(e) => updateProfile("emergencyContactRelationship", e.target.value)} placeholder="Spouse, parent, friend, etc." /></div><div><label className="mb-1 block text-sm font-medium text-slate-700">Emergency contact phone *</label><input className={inputClass} value={profile.emergencyContactPhone} onChange={(e) => updateProfile("emergencyContactPhone", e.target.value)} placeholder="555-555-0199" /></div></div><div className="mt-6 rounded-2xl bg-slate-50 p-4 text-sm text-slate-600"><div className="mb-2 font-semibold text-slate-900">Profile record created</div>This information would be written to a secured Worker Profile list and linked to the employee’s orientation tracking record.</div></div>
+        <div className="rounded-3xl border p-5 lg:col-span-2"><h2 className="mb-4 flex items-center gap-2 text-lg font-semibold"><Icon name="idCard" className="h-5 w-5" /> Government ID & Driving Privileges</h2><p className="mb-4 text-sm text-slate-600">Upload approved government ID and confirm whether the worker needs driving privileges for company vehicles or equipment.</p><div className="space-y-4"><label className="flex items-center justify-between gap-4 rounded-2xl border bg-slate-50 p-4 text-sm"><span><span className="block font-semibold text-slate-900">Approved Government ID *</span><span className="text-slate-500">Simulates uploading ID to a secure HR/Admin document library.</span></span><input type="checkbox" checked={profile.governmentIdUploaded === true} onChange={(e) => updateProfile("governmentIdUploaded", e.target.checked)} /></label><div><label className="mb-1 block text-sm font-medium text-slate-700">Will the worker need driving privileges for company vehicles or equipment? *</label><div className="flex gap-4"><label className="flex items-center gap-2"><input type="radio" checked={profile.drivingPrivileges === "yes"} onChange={() => updateProfile("drivingPrivileges", "yes")} /> Yes</label><label className="flex items-center gap-2"><input type="radio" checked={profile.drivingPrivileges === "no"} onChange={() => updateProfile("drivingPrivileges", "no")} /> No</label></div></div>{profile.drivingPrivileges === "yes" && <div className="grid gap-4 rounded-2xl bg-slate-50 p-4"><div><label className="mb-1 block text-sm font-medium text-slate-700">Province / Territory for Driver’s Abstract *</label><select className={inputClass} value={profile.drivingProvince} onChange={(e) => updateProfile("drivingProvince", e.target.value)}><option value="">Select province or territory</option>{provinces.map((province) => <option key={province} value={province}>{province}</option>)}</select></div><div className="rounded-2xl border bg-white p-4"><div className="mb-2 font-semibold">Province-Specific Driver’s Abstract Form</div><p className="text-sm text-slate-600">This represents a fillable PDF selected from the province or territory above.</p><div className="mt-3 rounded-xl bg-slate-100 p-3 text-sm">Fillable PDF: {profile.drivingProvince ? `${profile.drivingProvince} Driver Abstract Authorization.pdf` : "Select a province to load the correct form"}</div><label className="mt-4 flex items-center gap-3 text-sm"><input type="checkbox" checked={profile.driversAbstractComplete === true} onChange={(e) => updateProfile("driversAbstractComplete", e.target.checked)} />I completed and submitted the driver’s abstract authorization form.</label></div></div>}</div></div>
+      </div>
+      <Button disabled={!complete} onClick={onStartOrientation} className="mt-8 rounded-2xl px-6 py-6 text-base">Start Orientation <Icon name="arrowRight" className="ml-2 h-5 w-5" /></Button>
+      {!complete && <p className="mt-3 text-sm text-slate-500">Complete all required fields marked with * to start orientation.</p>}
+    </CardContent></Card></div></div>
+  );
+}
+
+function RoleSelectionScreen({ onSelectRole, onSignOut }) {
+  const roleCards = [
+    { role: "Worker", icon: "user", title: "Worker View", text: "Complete profile, review policies, upload documents, complete orientation, and take the quiz." },
+    { role: "HR", icon: "users", title: "HR View", text: "Monitor onboarding status, profile completion, tax documents, acknowledgements, and worker records." },
+    { role: "HSE", icon: "shield", title: "HSE View", text: "Review training certificates, safety orientation records, and HSE-related completion risks." },
+    { role: "Supervisor", icon: "hardhat", title: "Supervisor View", text: "See assigned workers, site readiness, onboarding blockers, and approval status." },
+  ];
+
+  return (
+    <div className="min-h-screen bg-slate-100 p-4 text-slate-900">
+      <div className="mx-auto max-w-6xl py-8">
+        <div className="mb-6 flex items-center justify-between">
+          <div>
+            <div className="text-sm text-slate-500">Demo role selector</div>
+            <h1 className="text-4xl font-bold tracking-tight">Choose a User Role View</h1>
+            <p className="mt-2 text-slate-600">Select which audience you want to demonstrate in the SharePoint orientation system.</p>
+          </div>
+          <Button onClick={onSignOut} variant="outline" className="rounded-2xl">Sign out</Button>
+        </div>
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+          {roleCards.map((card) => (
+            <Card key={card.role} className="rounded-3xl transition hover:shadow-lg">
+              <CardContent className="p-6">
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 text-white">
+                  <Icon name={card.icon} className="h-6 w-6" />
+                </div>
+                <h2 className="text-xl font-bold">{card.title}</h2>
+                <p className="mt-2 min-h-[84px] text-sm text-slate-600">{card.text}</p>
+                <Button onClick={() => onSelectRole(card.role)} className="mt-5 w-full rounded-2xl">
+                  Open {card.role} View <Icon name="arrowRight" className="ml-2 h-4 w-4" />
+                </Button>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function StatusBadge({ value }) {
+  const normalized = String(value || "").toLowerCase();
+  const tone = normalized.includes("complete") || normalized.includes("approved") || normalized.includes("acknowledged") || normalized.includes("submitted") || normalized.includes("uploaded")
+    ? "bg-slate-900 text-white"
+    : normalized.includes("missing") || normalized.includes("rejected") || normalized.includes("required") || normalized.includes("follow-up") || normalized.includes("action")
+      ? "bg-slate-200 text-slate-900"
+      : "bg-slate-100 text-slate-700";
+
+  return <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${tone}`}>{value}</span>;
+}
+
+function HRDashboard({ onChangeRole, onSignOut }) {
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [siteFilter, setSiteFilter] = useState("All");
+  const [selectedWorkerId, setSelectedWorkerId] = useState(demoWorkers[0]?.id);
+
+  const sites = ["All", ...Array.from(new Set(demoWorkers.map((worker) => worker.site)))];
+  const statuses = ["All", ...Array.from(new Set(demoWorkers.map((worker) => worker.status)))];
+
+  const filteredWorkers = demoWorkers.filter((worker) => {
+    const statusMatch = statusFilter === "All" || worker.status === statusFilter;
+    const siteMatch = siteFilter === "All" || worker.site === siteFilter;
+    return statusMatch && siteMatch;
+  });
+
+  const selectedWorker = demoWorkers.find((worker) => worker.id === selectedWorkerId) || filteredWorkers[0] || demoWorkers[0];
+
+  const metrics = [
+    ["Total Workers", demoWorkers.length],
+    ["Active", demoWorkers.filter((w) => w.status !== "Complete").length],
+    ["Follow-up Required", demoWorkers.filter((w) => w.status === "Follow-up Required").length],
+    ["Ready / Complete", demoWorkers.filter((w) => w.status === "Complete" || w.status === "Ready for Review").length],
+    ["Tax Missing", demoWorkers.filter((w) => w.tax === "Missing").length],
+    ["ID Missing", demoWorkers.filter((w) => w.governmentId === "Missing").length],
+    ["Driver Abstract Review", demoWorkers.filter((w) => String(w.driverAbstract).includes("Pending") || String(w.driverAbstract).includes("Submitted")).length],
+    ["Training Issues", demoWorkers.filter((w) => w.training === "Rejected" || w.training === "Pending Review").length],
+  ];
+
+  const documentRows = selectedWorker ? [
+    ["Worker Profile", selectedWorker.profile, "HR"],
+    ["Policy Acknowledgement", selectedWorker.policies, "HR"],
+    ["Government ID", selectedWorker.governmentId, "HR"],
+    ["Driver Abstract", selectedWorker.driverAbstract, "HR"],
+    ["Tax Documents", selectedWorker.tax, "Payroll/HR"],
+    ["Training Certificates", selectedWorker.training, "HSE"],
+  ] : [];
+
+  return (
+    <div className="min-h-screen bg-slate-100 p-4 text-slate-900">
+      <div className="mx-auto max-w-7xl overflow-hidden rounded-3xl bg-white shadow-xl">
+        <div className="flex items-center justify-between border-b bg-slate-900 px-6 py-4 text-white">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15"><Icon name="users" className="h-5 w-5" /></div>
+            <div>
+              <div className="text-sm text-white/70">SharePoint Mock Site</div>
+              <div className="font-semibold">HR Onboarding Administration</div>
+            </div>
+          </div>
+          <div className="flex gap-3">
+            <Button onClick={onChangeRole} variant="outline" className="rounded-xl border-white/30 bg-white/10 text-white hover:bg-white/20">Switch role</Button>
+            <Button onClick={onSignOut} variant="outline" className="rounded-xl border-white/30 bg-white/10 text-white hover:bg-white/20">Sign out</Button>
+          </div>
+        </div>
+
+        <div className="p-6">
+          <div className="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+            <div>
+              <h1 className="text-3xl font-bold">HR Dashboard</h1>
+              <p className="mt-2 max-w-3xl text-slate-600">Central onboarding control center for profile completion, policy acknowledgement, document collection, tax forms, driver abstracts, and completion status.</p>
+            </div>
+            <div className="flex gap-3">
+              <Button variant="outline" className="rounded-2xl">Export CSV</Button>
+              <Button className="rounded-2xl">Send Reminder</Button>
+            </div>
+          </div>
+
+          <div className="grid gap-3 md:grid-cols-4 xl:grid-cols-8">
+            {metrics.map(([label, value]) => <TrackingTile key={label} label={label} value={value} />)}
+          </div>
+
+          <div className="mt-6 grid gap-6 xl:grid-cols-[1.6fr_1fr]">
+            <Card className="rounded-3xl">
+              <CardContent className="p-6">
+                <div className="mb-5 flex flex-col justify-between gap-4 md:flex-row md:items-center">
+                  <div>
+                    <h2 className="text-xl font-bold">Worker Onboarding Register</h2>
+                    <p className="text-sm text-slate-500">Filter and select a worker to review their onboarding record.</p>
+                  </div>
+                  <div className="flex gap-3">
+                    <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="rounded-2xl border bg-white px-3 py-2 text-sm">
+                      {statuses.map((status) => <option key={status} value={status}>{status}</option>)}
+                    </select>
+                    <select value={siteFilter} onChange={(e) => setSiteFilter(e.target.value)} className="rounded-2xl border bg-white px-3 py-2 text-sm">
+                      {sites.map((site) => <option key={site} value={site}>{site}</option>)}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="overflow-hidden rounded-2xl border">
+                  <table className="w-full text-left text-sm">
+                    <thead className="bg-slate-50 text-slate-500">
+                      <tr>
+                        <th className="px-4 py-3 font-semibold">Worker</th>
+                        <th className="px-4 py-3 font-semibold">Site</th>
+                        <th className="px-4 py-3 font-semibold">Start</th>
+                        <th className="px-4 py-3 font-semibold">Profile</th>
+                        <th className="px-4 py-3 font-semibold">Tax</th>
+                        <th className="px-4 py-3 font-semibold">Training</th>
+                        <th className="px-4 py-3 font-semibold">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredWorkers.map((worker) => (
+                        <tr key={worker.id} onClick={() => setSelectedWorkerId(worker.id)} className={`cursor-pointer border-t hover:bg-slate-50 ${selectedWorker?.id === worker.id ? "bg-slate-50" : ""}`}>
+                          <td className="px-4 py-3"><div className="font-semibold">{worker.name}</div><div className="text-xs text-slate-500">{worker.role}</div></td>
+                          <td className="px-4 py-3">{worker.site}</td>
+                          <td className="px-4 py-3">{worker.startDate}</td>
+                          <td className="px-4 py-3"><StatusBadge value={worker.profile} /></td>
+                          <td className="px-4 py-3"><StatusBadge value={worker.tax} /></td>
+                          <td className="px-4 py-3"><StatusBadge value={worker.training} /></td>
+                          <td className="px-4 py-3"><StatusBadge value={worker.status} /></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="rounded-3xl">
+              <CardContent className="p-6">
+                {selectedWorker && (
+                  <>
+                    <div className="mb-4 flex items-start justify-between gap-4">
+                      <div>
+                        <h2 className="text-xl font-bold">{selectedWorker.name}</h2>
+                        <p className="text-sm text-slate-500">{selectedWorker.role} · {selectedWorker.site} · {selectedWorker.province}</p>
+                      </div>
+                      <StatusBadge value={selectedWorker.status} />
+                    </div>
+
+                    <div className="grid gap-3 text-sm">
+                      <div className="rounded-2xl bg-slate-50 p-4"><div className="text-xs text-slate-500">Worker Email</div><div className="font-semibold">{selectedWorker.workerEmail}</div></div>
+                      <div className="rounded-2xl bg-slate-50 p-4"><div className="text-xs text-slate-500">Personal Email</div><div className="font-semibold">{selectedWorker.personalEmail}</div></div>
+                      <div className="rounded-2xl bg-slate-50 p-4"><div className="text-xs text-slate-500">Phone</div><div className="font-semibold">{selectedWorker.phone}</div></div>
+                      <div className="rounded-2xl bg-slate-50 p-4"><div className="text-xs text-slate-500">Emergency Contact</div><div className="font-semibold">{selectedWorker.emergencyContact}</div></div>
+                      <div className="rounded-2xl bg-slate-50 p-4"><div className="text-xs text-slate-500">Union / Trade</div><div className="font-semibold">{selectedWorker.union === "Yes" ? `${selectedWorker.trade} · ${selectedWorker.tradeLevel}` : "Non-union"}</div></div>
+                    </div>
+
+                    <div className="mt-5">
+                      <h3 className="mb-3 font-semibold">Document & Task Status</h3>
+                      <div className="space-y-2">
+                        {documentRows.map(([doc, status, owner]) => (
+                          <div key={doc} className="flex items-center justify-between gap-3 rounded-2xl border p-3 text-sm">
+                            <div><div className="font-semibold">{doc}</div><div className="text-xs text-slate-500">Owner: {owner}</div></div>
+                            <StatusBadge value={status} />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="mt-5">
+                      <h3 className="mb-3 font-semibold">Blockers</h3>
+                      {selectedWorker.blockers.length > 0 ? (
+                        <div className="space-y-2">
+                          {selectedWorker.blockers.map((blocker) => <div key={blocker} className="flex gap-2 rounded-2xl bg-slate-100 p-3 text-sm"><Icon name="alert" className="h-5 w-5 shrink-0" />{blocker}</div>)}
+                        </div>
+                      ) : <div className="rounded-2xl bg-slate-50 p-3 text-sm text-slate-600">No active blockers.</div>}
+                    </div>
+
+                    <div className="mt-5 grid gap-3 md:grid-cols-2">
+                      <Button className="rounded-2xl">Approve HR Items</Button>
+                      <Button variant="outline" className="rounded-2xl">Request Correction</Button>
+                      <Button variant="outline" className="rounded-2xl">Email Worker</Button>
+                      <Button variant="outline" className="rounded-2xl">View Documents</Button>
+                    </div>
+                  </>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function HSEDashboard({ onChangeRole, onSignOut }) {
+  const [workers, setWorkers] = useState(demoWorkers);
+  const [activeHseView, setActiveHseView] = useState("progress");
+  const [siteFilter, setSiteFilter] = useState("All");
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [selectedWorkerId, setSelectedWorkerId] = useState(demoWorkers[0]?.id);
+  const [editingRecordId, setEditingRecordId] = useState(null);
+  const [trainingForm, setTrainingForm] = useState({ type: trainingTypes[0], issueDate: "", expires: "yes", expiryDate: "", status: "Submitted", reviewer: "HSE Admin", notes: "" });
+  const [viewingDocument, setViewingDocument] = useState(null);
+
+  const sites = ["All", ...Array.from(new Set(workers.map((worker) => worker.site)))];
+  const statuses = ["All", ...trainingStatuses];
+
+  const selectedWorker = workers.find((worker) => worker.id === selectedWorkerId) || workers[0];
+  const allTrainingRows = workers.flatMap((worker) => (worker.trainingRecords || []).map((record) => ({ ...record, workerId: worker.id, workerName: worker.name, site: worker.site, role: worker.role })));
+
+  const filteredRows = allTrainingRows.filter((row) => {
+    const siteMatch = siteFilter === "All" || row.site === siteFilter;
+    const statusMatch = statusFilter === "All" || row.status === statusFilter;
+    return siteMatch && statusMatch;
+  });
+
+  const trainingMetrics = [
+    ["Total Records", allTrainingRows.length],
+    ["Pending Review", allTrainingRows.filter((r) => r.status === "Pending Review" || r.status === "Submitted").length],
+    ["Approved", allTrainingRows.filter((r) => r.status === "Approved").length],
+    ["Rejected", allTrainingRows.filter((r) => r.status === "Rejected").length],
+    ["Expired", allTrainingRows.filter((r) => r.status === "Expired").length],
+    ["Expiring Soon", allTrainingRows.filter((r) => r.status === "Expiring Soon").length],
+  ];
+
+  const progressMetrics = [
+    ["Workers", workers.length],
+    ["Orientation Complete", workers.filter((w) => w.status === "Complete").length],
+    ["In Progress", workers.filter((w) => w.status === "In Progress").length],
+    ["Follow-up Required", workers.filter((w) => w.status === "Follow-up Required").length],
+    ["HSE Approved", workers.filter((w) => w.hse === "Approved").length],
+    ["HSE Pending", workers.filter((w) => w.hse === "Pending" || w.hse === "Action Required").length],
+  ];
+
+  const orientationPercent = (worker) => {
+    const checks = [
+      worker.profile === "Complete",
+      worker.policies === "Acknowledged",
+      worker.governmentId === "Uploaded",
+      worker.tax === "Submitted",
+      worker.training === "Approved",
+      worker.hse === "Approved",
+      worker.status === "Complete" || worker.status === "Ready for Review",
+    ];
+    return Math.round((checks.filter(Boolean).length / checks.length) * 100);
+  };
+
+  const resetTrainingForm = () => {
+    setEditingRecordId(null);
+    setTrainingForm({ type: trainingTypes[0], issueDate: "", expires: "yes", expiryDate: "", status: "Submitted", reviewer: "HSE Admin", notes: "" });
+  };
+
+  const editTrainingRecord = (record) => {
+    setSelectedWorkerId(record.workerId);
+    setEditingRecordId(record.id);
+    setTrainingForm({ type: record.type, issueDate: record.issueDate, expires: record.expires || (record.expiryDate ? "yes" : "no"), expiryDate: record.expiryDate || "", status: record.status, reviewer: record.reviewer, notes: record.notes });
+  };
+
+  const saveTrainingRecord = () => {
+    if (!selectedWorker) return;
+    if (!trainingRecordHasRequiredFields(trainingForm)) return;
+    const nextWorkers = workers.map((worker) => {
+      if (worker.id !== selectedWorker.id) return worker;
+      const existing = worker.trainingRecords || [];
+      const nextRecord = {
+        id: editingRecordId || Date.now(),
+        type: trainingForm.type,
+        issueDate: trainingForm.issueDate,
+        expires: trainingForm.expires,
+        expiryDate: trainingForm.expires === "yes" ? trainingForm.expiryDate : "N/A",
+        status: trainingForm.status,
+        reviewer: trainingForm.reviewer || "HSE Admin",
+        notes: trainingForm.notes || "Added by HSE",
+        documentName: editingRecordId ? (existing.find((record) => record.id === editingRecordId)?.documentName || `${selectedWorker.name.replaceAll(" ", "_")}_${trainingForm.type.replaceAll(" ", "_")}.pdf`) : `${selectedWorker.name.replaceAll(" ", "_")}_${trainingForm.type.replaceAll(" ", "_")}.pdf`,
+      };
+      const updatedRecords = editingRecordId ? existing.map((record) => record.id === editingRecordId ? nextRecord : record) : [...existing, nextRecord];
+      const hasRejected = updatedRecords.some((record) => record.status === "Rejected" || record.status === "Expired");
+      const hasPending = updatedRecords.some((record) => record.status === "Submitted" || record.status === "Pending Review" || record.status === "Expiring Soon");
+      const allApproved = updatedRecords.length > 0 && updatedRecords.every((record) => record.status === "Approved");
+      return {
+        ...worker,
+        trainingRecords: updatedRecords,
+        training: hasRejected ? "Rejected" : allApproved ? "Approved" : hasPending ? "Pending Review" : worker.training,
+        hse: hasRejected ? "Action Required" : allApproved ? "Approved" : "Pending",
+      };
+    });
+    setWorkers(nextWorkers);
+    resetTrainingForm();
+  };
+
+  const updateRecordStatus = (record, status) => {
+    const targetWorker = workers.find((worker) => worker.id === record.workerId);
+    if (!targetWorker) return;
+    setWorkers(workers.map((worker) => {
+      if (worker.id !== record.workerId) return worker;
+      const updatedRecords = worker.trainingRecords.map((item) => item.id === record.id ? { ...item, status, reviewer: "HSE Admin", notes: status === "Approved" ? "Approved during HSE review" : item.notes } : item);
+      const hasRejected = updatedRecords.some((item) => item.status === "Rejected" || item.status === "Expired");
+      const hasPending = updatedRecords.some((item) => item.status === "Submitted" || item.status === "Pending Review" || item.status === "Expiring Soon");
+      const allApproved = updatedRecords.length > 0 && updatedRecords.every((item) => item.status === "Approved");
+      return { ...worker, trainingRecords: updatedRecords, training: hasRejected ? "Rejected" : allApproved ? "Approved" : hasPending ? "Pending Review" : worker.training, hse: hasRejected ? "Action Required" : allApproved ? "Approved" : "Pending" };
+    }));
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-100 p-4 text-slate-900">
+      <div className="mx-auto max-w-7xl overflow-hidden rounded-3xl bg-white shadow-xl">
+        <div className="flex items-center justify-between border-b bg-slate-900 px-6 py-4 text-white">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15"><Icon name="shield" className="h-5 w-5" /></div>
+            <div>
+              <div className="text-sm text-white/70">SharePoint Mock Site</div>
+              <div className="font-semibold">HSE Training Administration</div>
+            </div>
+          </div>
+          <div className="flex gap-3">
+            <Button onClick={onChangeRole} variant="outline" className="rounded-xl border-white/30 bg-white/10 text-white hover:bg-white/20">Switch role</Button>
+            <Button onClick={onSignOut} variant="outline" className="rounded-xl border-white/30 bg-white/10 text-white hover:bg-white/20">Sign out</Button>
+          </div>
+        </div>
+
+        <div className="p-6">
+          <div className="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+            <div>
+              <h1 className="text-3xl font-bold">HSE Dashboard</h1>
+              <p className="mt-2 max-w-3xl text-slate-600">Review orientation readiness and manage worker training records. This simulates the HSE-owned view of safety onboarding, training compliance, and site readiness in SharePoint.</p>
+            </div>
+            <div className="flex gap-3">
+              <Button variant="outline" className="rounded-2xl">Export HSE Report</Button>
+              <Button className="rounded-2xl" onClick={() => { setActiveHseView("training"); resetTrainingForm(); }}>Add Training Record</Button>
+            </div>
+          </div>
+
+          <div className="mb-6 flex gap-3 rounded-3xl bg-slate-100 p-2">
+            <Button onClick={() => setActiveHseView("progress")} variant={activeHseView === "progress" ? "default" : "outline"} className="flex-1 rounded-2xl">Orientation Progress</Button>
+            <Button onClick={() => setActiveHseView("training")} variant={activeHseView === "training" ? "default" : "outline"} className="flex-1 rounded-2xl">Training Review</Button>
+          </div>
+
+          <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-6">
+            {(activeHseView === "progress" ? progressMetrics : trainingMetrics).map(([label, value]) => <TrackingTile key={label} label={label} value={value} />)}
+          </div>
+
+          {activeHseView === "progress" && (
+            <div className="mt-6 grid gap-6 xl:grid-cols-[1.45fr_1fr]">
+              <Card className="rounded-3xl">
+                <CardContent className="p-6">
+                  <div className="mb-5 flex flex-col justify-between gap-4 md:flex-row md:items-center">
+                    <div>
+                      <h2 className="text-xl font-bold">Orientation Progress Monitor</h2>
+                      <p className="text-sm text-slate-500">HSE can see worker onboarding progress and safety-readiness blockers.</p>
+                    </div>
+                    <div className="flex gap-3">
+                      <select value={siteFilter} onChange={(e) => setSiteFilter(e.target.value)} className="rounded-2xl border bg-white px-3 py-2 text-sm">
+                        {sites.map((site) => <option key={site} value={site}>{site}</option>)}
+                      </select>
+                    </div>
+                  </div>
+                  <div className="overflow-hidden rounded-2xl border">
+                    <table className="w-full text-left text-sm">
+                      <thead className="bg-slate-50 text-slate-500">
+                        <tr>
+                          <th className="px-4 py-3 font-semibold">Worker</th>
+                          <th className="px-4 py-3 font-semibold">Site</th>
+                          <th className="px-4 py-3 font-semibold">Progress</th>
+                          <th className="px-4 py-3 font-semibold">Training</th>
+                          <th className="px-4 py-3 font-semibold">HSE</th>
+                          <th className="px-4 py-3 font-semibold">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {workers.filter((worker) => siteFilter === "All" || worker.site === siteFilter).map((worker) => (
+                          <tr key={worker.id} onClick={() => setSelectedWorkerId(worker.id)} className={`cursor-pointer border-t hover:bg-slate-50 ${selectedWorker?.id === worker.id ? "bg-slate-50" : ""}`}>
+                            <td className="px-4 py-3"><div className="font-semibold">{worker.name}</div><div className="text-xs text-slate-500">{worker.role}</div></td>
+                            <td className="px-4 py-3">{worker.site}</td>
+                            <td className="px-4 py-3"><div className="flex items-center gap-2"><div className="h-2 w-24 overflow-hidden rounded-full bg-slate-100"><div className="h-full bg-slate-900" style={{ width: `${orientationPercent(worker)}%` }} /></div><span className="text-xs font-semibold">{orientationPercent(worker)}%</span></div></td>
+                            <td className="px-4 py-3"><StatusBadge value={worker.training} /></td>
+                            <td className="px-4 py-3"><StatusBadge value={worker.hse} /></td>
+                            <td className="px-4 py-3"><StatusBadge value={worker.status} /></td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="rounded-3xl">
+                <CardContent className="p-6">
+                  <h2 className="mb-4 text-xl font-bold">HSE Readiness Detail</h2>
+                  {selectedWorker && <div className="space-y-3 text-sm">
+                    <div className="rounded-2xl bg-slate-50 p-4"><div className="text-xs text-slate-500">Worker</div><div className="font-semibold">{selectedWorker.name} · {selectedWorker.role}</div></div>
+                    <div className="rounded-2xl bg-slate-50 p-4"><div className="text-xs text-slate-500">Orientation Progress</div><div className="font-semibold">{orientationPercent(selectedWorker)}%</div></div>
+                    <div className="grid gap-2">
+                      {[
+                        ["Profile", selectedWorker.profile],
+                        ["Policies", selectedWorker.policies],
+                        ["Government ID", selectedWorker.governmentId],
+                        ["Tax Docs", selectedWorker.tax],
+                        ["Training", selectedWorker.training],
+                        ["HSE Review", selectedWorker.hse],
+                      ].map(([label, value]) => <div key={label} className="flex items-center justify-between rounded-2xl border p-3"><span className="font-semibold">{label}</span><StatusBadge value={value} /></div>)}
+                    </div>
+                    <div>
+                      <h3 className="mb-2 font-semibold">Safety / Orientation Blockers</h3>
+                      {selectedWorker.blockers.length > 0 ? selectedWorker.blockers.map((blocker) => <div key={blocker} className="mb-2 flex gap-2 rounded-2xl bg-slate-100 p-3"><Icon name="alert" className="h-5 w-5 shrink-0" />{blocker}</div>) : <div className="rounded-2xl bg-slate-50 p-3 text-slate-600">No active blockers.</div>}
+                    </div>
+                    <div className="grid gap-3 md:grid-cols-2">
+                      <Button className="rounded-2xl" onClick={() => setActiveHseView("training")}>Review Training</Button>
+                      <Button variant="outline" className="rounded-2xl">Mark HSE Ready</Button>
+                    </div>
+                  </div>}
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          {activeHseView === "training" && (
+          <div className="mt-6 grid gap-6 xl:grid-cols-[1.4fr_1fr]">
+            <Card className="rounded-3xl">
+              <CardContent className="p-6">
+                <div className="mb-5 flex flex-col justify-between gap-4 md:flex-row md:items-center">
+                  <div>
+                    <h2 className="text-xl font-bold">Training Review Queue</h2>
+                    <p className="text-sm text-slate-500">Filter training records by site and certificate status.</p>
+                  </div>
+                  <div className="flex gap-3">
+                    <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="rounded-2xl border bg-white px-3 py-2 text-sm">
+                      {statuses.map((status) => <option key={status} value={status}>{status}</option>)}
+                    </select>
+                    <select value={siteFilter} onChange={(e) => setSiteFilter(e.target.value)} className="rounded-2xl border bg-white px-3 py-2 text-sm">
+                      {sites.map((site) => <option key={site} value={site}>{site}</option>)}
+                    </select>
+                  </div>
+                </div>
+                <div className="overflow-hidden rounded-2xl border">
+                  <table className="w-full text-left text-sm">
+                    <thead className="bg-slate-50 text-slate-500">
+                      <tr>
+                        <th className="px-4 py-3 font-semibold">Worker</th>
+                        <th className="px-4 py-3 font-semibold">Training</th>
+                        <th className="px-4 py-3 font-semibold">Expiry</th>
+                        <th className="px-4 py-3 font-semibold">Status</th>
+                        <th className="px-4 py-3 font-semibold">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredRows.map((record) => (
+                        <tr key={`${record.workerId}-${record.id}`} className="border-t">
+                          <td className="px-4 py-3"><div className="font-semibold">{record.workerName}</div><div className="text-xs text-slate-500">{record.site} · {record.role}</div></td>
+                          <td className="px-4 py-3"><div className="font-semibold">{record.type}</div><div className="text-xs text-slate-500">Issued {record.issueDate}</div></td>
+                          <td className="px-4 py-3">{record.expires === "no" ? "Does not expire" : record.expiryDate}</td>
+                          <td className="px-4 py-3"><StatusBadge value={record.status} /></td>
+                          <td className="px-4 py-3"><div className="flex flex-wrap gap-2"><Button size="sm" className="rounded-xl" onClick={() => updateRecordStatus(record, "Approved")}>Approve</Button><Button size="sm" variant="outline" className="rounded-xl" onClick={() => updateRecordStatus(record, "Rejected")}>Reject</Button><Button size="sm" variant="outline" className="rounded-xl" onClick={() => setViewingDocument(record)}>View Documents</Button><Button size="sm" variant="outline" className="rounded-xl" onClick={() => editTrainingRecord(record)}>Edit</Button></div></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+
+            <div className="space-y-6">
+              <Card className="rounded-3xl">
+                <CardContent className="p-6">
+                  <h2 className="mb-4 text-xl font-bold">Add / Edit Training Record</h2>
+                  <div className="space-y-4">
+                    <div>
+                      <label className="mb-1 block text-sm font-medium text-slate-700">Worker</label>
+                      <select value={selectedWorkerId || ""} onChange={(e) => setSelectedWorkerId(Number(e.target.value))} className="w-full rounded-2xl border bg-white px-4 py-3 text-sm">
+                        {workers.map((worker) => <option key={worker.id} value={worker.id}>{worker.name} · {worker.site}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-sm font-medium text-slate-700">Training Type</label>
+                      <select value={trainingForm.type} onChange={(e) => setTrainingForm({ ...trainingForm, type: e.target.value })} className="w-full rounded-2xl border bg-white px-4 py-3 text-sm">
+                        {trainingTypes.map((type) => <option key={type} value={type}>{type}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-sm font-medium text-slate-700">Issue Date *</label>
+                      <input type="date" value={trainingForm.issueDate} onChange={(e) => setTrainingForm({ ...trainingForm, issueDate: e.target.value })} className="w-full rounded-2xl border bg-white px-4 py-3 text-sm" />
+                      {!trainingForm.issueDate && <p className="mt-1 text-xs text-slate-500">Issue Date is required.</p>}
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-sm font-medium text-slate-700">Does this training expire? *</label>
+                      <div className="flex gap-4 rounded-2xl border bg-white px-4 py-3 text-sm">
+                        <label className="flex items-center gap-2"><input type="radio" checked={trainingForm.expires === "yes"} onChange={() => setTrainingForm({ ...trainingForm, expires: "yes" })} /> Yes</label>
+                        <label className="flex items-center gap-2"><input type="radio" checked={trainingForm.expires === "no"} onChange={() => setTrainingForm({ ...trainingForm, expires: "no", expiryDate: "" })} /> No</label>
+                      </div>
+                    </div>
+                    {trainingForm.expires === "yes" && (
+                      <div>
+                        <label className="mb-1 block text-sm font-medium text-slate-700">Expiry Date *</label>
+                        <input type="date" value={trainingForm.expiryDate} onChange={(e) => setTrainingForm({ ...trainingForm, expiryDate: e.target.value })} className="w-full rounded-2xl border bg-white px-4 py-3 text-sm" />
+                        {!trainingForm.expiryDate && <p className="mt-1 text-xs text-slate-500">Expiry Date is required when training expires.</p>}
+                      </div>
+                    )}
+                    <div>
+                      <label className="mb-1 block text-sm font-medium text-slate-700">Status</label>
+                      <select value={trainingForm.status} onChange={(e) => setTrainingForm({ ...trainingForm, status: e.target.value })} className="w-full rounded-2xl border bg-white px-4 py-3 text-sm">
+                        {trainingStatuses.map((status) => <option key={status} value={status}>{status}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-sm font-medium text-slate-700">Reviewer</label>
+                      <input value={trainingForm.reviewer} onChange={(e) => setTrainingForm({ ...trainingForm, reviewer: e.target.value })} className="w-full rounded-2xl border bg-white px-4 py-3 text-sm" />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-sm font-medium text-slate-700">Notes</label>
+                      <textarea value={trainingForm.notes} onChange={(e) => setTrainingForm({ ...trainingForm, notes: e.target.value })} className="min-h-[90px] w-full rounded-2xl border bg-white px-4 py-3 text-sm" placeholder="Review notes, rejection reason, or conditions" />
+                    </div>
+                    <div className="rounded-2xl border bg-slate-50 p-4 text-sm text-slate-600">
+                      <div className="mb-2 font-semibold text-slate-900">Certificate Upload</div>
+                      Simulated file control: in SharePoint/Power Apps this would upload to a Training Certificates library or list attachment.
+                    </div>
+                    <div className="grid gap-3 md:grid-cols-2">
+                      <Button disabled={!trainingRecordHasRequiredFields(trainingForm)} onClick={saveTrainingRecord} className="rounded-2xl">{editingRecordId ? "Save Changes" : "Add Record"}</Button>
+                      <Button onClick={resetTrainingForm} variant="outline" className="rounded-2xl">Clear Form</Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {viewingDocument && <Card className="rounded-3xl"><CardContent className="p-6"><div className="mb-4 flex items-start justify-between gap-3"><div><h2 className="text-xl font-bold">Training Document Viewer</h2><p className="text-sm text-slate-500">Simulated SharePoint document preview.</p></div><Button variant="outline" className="rounded-xl" onClick={() => setViewingDocument(null)}>Close</Button></div><div className="rounded-2xl border bg-slate-50 p-4 text-sm"><div className="mb-2 font-semibold">{viewingDocument.documentName || "Training certificate.pdf"}</div><div>Worker: {viewingDocument.workerName}</div><div>Training: {viewingDocument.type}</div><div>Issued: {viewingDocument.issueDate}</div><div>Expires: {viewingDocument.expires === "no" ? "Does not expire" : viewingDocument.expiryDate}</div><div className="mt-4 rounded-xl bg-white p-4 text-slate-500">PDF preview placeholder — in SharePoint this would open the certificate from the Training Certificates document library.</div></div></CardContent></Card>}
+
+              <Card className="rounded-3xl">
+                <CardContent className="p-6">
+                  <h2 className="mb-4 text-xl font-bold">Selected Worker Training</h2>
+                  <div className="mb-3 text-sm text-slate-600">{selectedWorker?.name} · {selectedWorker?.role} · {selectedWorker?.site}</div>
+                  <div className="space-y-2">
+                    {(selectedWorker?.trainingRecords || []).map((record) => <div key={record.id} className="rounded-2xl border p-3 text-sm"><div className="flex items-center justify-between gap-3"><div><div className="font-semibold">{record.type}</div><div className="text-xs text-slate-500">Expires {record.expiryDate}</div></div><StatusBadge value={record.status} /></div><div className="mt-2 text-xs text-slate-500">{record.notes}</div><div className="mt-2 text-xs text-slate-500">Document: {record.documentName || "Training certificate.pdf"}</div></div>)}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SupervisorDashboard({ onChangeRole, onSignOut }) {
+  const [workers, setWorkers] = useState(demoWorkers);
+  const [siteFilter, setSiteFilter] = useState("All");
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [selectedWorkerId, setSelectedWorkerId] = useState(demoWorkers[0]?.id);
+  const [supervisorNote, setSupervisorNote] = useState("");
+
+  const sites = ["All", ...Array.from(new Set(workers.map((worker) => worker.site)))];
+  const statuses = ["All", ...Array.from(new Set(workers.map((worker) => worker.status)))];
+
+  const selectedWorker = workers.find((worker) => worker.id === selectedWorkerId) || workers[0];
+
+  const supervisorWorkers = workers.filter((worker) => {
+    const siteMatch = siteFilter === "All" || worker.site === siteFilter;
+    const statusMatch = statusFilter === "All" || worker.status === statusFilter;
+    return siteMatch && statusMatch;
+  });
+
+  const workerReadiness = (worker) => {
+    const checks = [
+      worker.profile === "Complete",
+      worker.policies === "Acknowledged",
+      worker.governmentId === "Uploaded",
+      worker.tax === "Submitted",
+      worker.training === "Approved",
+      worker.hse === "Approved",
+      worker.supervisor === "Approved",
+    ];
+    return Math.round((checks.filter(Boolean).length / checks.length) * 100);
+  };
+
+  const metrics = [
+    ["Assigned Workers", workers.length],
+    ["Ready for Site", workers.filter((worker) => workerReadiness(worker) >= 85).length],
+    ["Blocked", workers.filter((worker) => worker.blockers.length > 0).length],
+    ["Pending Supervisor", workers.filter((worker) => worker.supervisor === "Pending").length],
+    ["HSE Approved", workers.filter((worker) => worker.hse === "Approved").length],
+    ["Starting Soon", workers.filter((worker) => worker.startDate >= "2026-05-06").length],
+  ];
+
+  const updateSupervisorStatus = (status) => {
+    if (!selectedWorker) return;
+    setWorkers(workers.map((worker) => worker.id === selectedWorker.id ? { ...worker, supervisor: status, status: status === "Approved" && worker.hse === "Approved" && worker.training === "Approved" ? "Ready for Site" : worker.status } : worker));
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-100 p-4 text-slate-900">
+      <div className="mx-auto max-w-7xl overflow-hidden rounded-3xl bg-white shadow-xl">
+        <div className="flex items-center justify-between border-b bg-slate-900 px-6 py-4 text-white">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15"><Icon name="hardhat" className="h-5 w-5" /></div>
+            <div>
+              <div className="text-sm text-white/70">SharePoint Mock Site</div>
+              <div className="font-semibold">Supervisor Site Readiness</div>
+            </div>
+          </div>
+          <div className="flex gap-3">
+            <Button onClick={onChangeRole} variant="outline" className="rounded-xl border-white/30 bg-white/10 text-white hover:bg-white/20">Switch role</Button>
+            <Button onClick={onSignOut} variant="outline" className="rounded-xl border-white/30 bg-white/10 text-white hover:bg-white/20">Sign out</Button>
+          </div>
+        </div>
+
+        <div className="p-6">
+          <div className="mb-6 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+            <div>
+              <h1 className="text-3xl font-bold">Supervisor Dashboard</h1>
+              <p className="mt-2 max-w-3xl text-slate-600">Site-level view for assigned workers, onboarding readiness, blockers, and supervisor approval before mobilization.</p>
+            </div>
+            <div className="flex gap-3">
+              <Button variant="outline" className="rounded-2xl">Export Site Roster</Button>
+              <Button className="rounded-2xl">Send Worker Reminder</Button>
+            </div>
+          </div>
+
+          <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-6">
+            {metrics.map(([label, value]) => <TrackingTile key={label} label={label} value={value} />)}
+          </div>
+
+          <div className="mt-6 grid gap-6 xl:grid-cols-[1.45fr_1fr]">
+            <Card className="rounded-3xl">
+              <CardContent className="p-6">
+                <div className="mb-5 flex flex-col justify-between gap-4 md:flex-row md:items-center">
+                  <div>
+                    <h2 className="text-xl font-bold">Assigned Worker Readiness</h2>
+                    <p className="text-sm text-slate-500">Select a worker to review readiness and complete supervisor actions.</p>
+                  </div>
+                  <div className="flex gap-3">
+                    <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="rounded-2xl border bg-white px-3 py-2 text-sm">
+                      {statuses.map((status) => <option key={status} value={status}>{status}</option>)}
+                    </select>
+                    <select value={siteFilter} onChange={(e) => setSiteFilter(e.target.value)} className="rounded-2xl border bg-white px-3 py-2 text-sm">
+                      {sites.map((site) => <option key={site} value={site}>{site}</option>)}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="overflow-hidden rounded-2xl border">
+                  <table className="w-full text-left text-sm">
+                    <thead className="bg-slate-50 text-slate-500">
+                      <tr>
+                        <th className="px-4 py-3 font-semibold">Worker</th>
+                        <th className="px-4 py-3 font-semibold">Site</th>
+                        <th className="px-4 py-3 font-semibold">Start</th>
+                        <th className="px-4 py-3 font-semibold">Readiness</th>
+                        <th className="px-4 py-3 font-semibold">HSE</th>
+                        <th className="px-4 py-3 font-semibold">Supervisor</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {supervisorWorkers.map((worker) => (
+                        <tr key={worker.id} onClick={() => setSelectedWorkerId(worker.id)} className={`cursor-pointer border-t hover:bg-slate-50 ${selectedWorker?.id === worker.id ? "bg-slate-50" : ""}`}>
+                          <td className="px-4 py-3"><div className="font-semibold">{worker.name}</div><div className="text-xs text-slate-500">{worker.role}</div></td>
+                          <td className="px-4 py-3">{worker.site}</td>
+                          <td className="px-4 py-3">{worker.startDate}</td>
+                          <td className="px-4 py-3"><div className="flex items-center gap-2"><div className="h-2 w-24 overflow-hidden rounded-full bg-slate-100"><div className="h-full bg-slate-900" style={{ width: `${workerReadiness(worker)}%` }} /></div><span className="text-xs font-semibold">{workerReadiness(worker)}%</span></div></td>
+                          <td className="px-4 py-3"><StatusBadge value={worker.hse} /></td>
+                          <td className="px-4 py-3"><StatusBadge value={worker.supervisor} /></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="rounded-3xl">
+              <CardContent className="p-6">
+                {selectedWorker && <>
+                  <div className="mb-4 flex items-start justify-between gap-4">
+                    <div>
+                      <h2 className="text-xl font-bold">{selectedWorker.name}</h2>
+                      <p className="text-sm text-slate-500">{selectedWorker.role} · {selectedWorker.site} · Starts {selectedWorker.startDate}</p>
+                    </div>
+                    <StatusBadge value={selectedWorker.status} />
+                  </div>
+
+                  <div className="rounded-2xl bg-slate-50 p-4">
+                    <div className="mb-2 flex items-center justify-between text-sm"><span className="font-semibold">Site Readiness</span><span>{workerReadiness(selectedWorker)}%</span></div>
+                    <div className="h-3 overflow-hidden rounded-full bg-white"><div className="h-full bg-slate-900" style={{ width: `${workerReadiness(selectedWorker)}%` }} /></div>
+                  </div>
+
+                  <div className="mt-5 grid gap-2 text-sm">
+                    {[
+                      ["Profile", selectedWorker.profile],
+                      ["Policies", selectedWorker.policies],
+                      ["Government ID", selectedWorker.governmentId],
+                      ["Tax Docs", selectedWorker.tax],
+                      ["Training", selectedWorker.training],
+                      ["HSE Review", selectedWorker.hse],
+                      ["Supervisor Approval", selectedWorker.supervisor],
+                    ].map(([label, value]) => <div key={label} className="flex items-center justify-between rounded-2xl border p-3"><span className="font-semibold">{label}</span><StatusBadge value={value} /></div>)}
+                  </div>
+
+                  <div className="mt-5">
+                    <h3 className="mb-3 font-semibold">Blockers / Follow-up</h3>
+                    {selectedWorker.blockers.length > 0 ? selectedWorker.blockers.map((blocker) => <div key={blocker} className="mb-2 flex gap-2 rounded-2xl bg-slate-100 p-3 text-sm"><Icon name="alert" className="h-5 w-5 shrink-0" />{blocker}</div>) : <div className="rounded-2xl bg-slate-50 p-3 text-sm text-slate-600">No active blockers.</div>}
+                  </div>
+
+                  <div className="mt-5">
+                    <label className="mb-1 block text-sm font-medium text-slate-700">Supervisor Notes</label>
+                    <textarea value={supervisorNote} onChange={(e) => setSupervisorNote(e.target.value)} className="min-h-[90px] w-full rounded-2xl border bg-white px-4 py-3 text-sm" placeholder="Site instructions, follow-up notes, or mobilization comments" />
+                  </div>
+
+                  <div className="mt-5 grid gap-3 md:grid-cols-2">
+                    <Button className="rounded-2xl" onClick={() => updateSupervisorStatus("Approved")}>Approve for Site</Button>
+                    <Button variant="outline" className="rounded-2xl" onClick={() => updateSupervisorStatus("Follow-up Required")}>Request Follow-up</Button>
+                    <Button variant="outline" className="rounded-2xl">Email Worker</Button>
+                    <Button variant="outline" className="rounded-2xl">View Worker Record</Button>
+                  </div>
+                </>}
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function RoleDashboard({ activeRole, onChangeRole, onSignOut }) {
+  const dashboardConfig = {
+    HR: {
+      icon: "users",
+      title: "HR Dashboard",
+      subtitle: "Enterprise onboarding control center for profile, policy, tax, and completion tracking.",
+      tiles: [
+        ["Active Orientations", "42"],
+        ["Profiles Complete", "35"],
+        ["Tax Docs Pending", "7"],
+        ["Follow-up Required", "5"],
+      ],
+      focus: ["Worker profile status", "Policy acknowledgement status", "TD1/tax submission status", "Overall orientation completion"],
+      queueTitle: "HR Review Queue",
+      columns: ["Worker", "Site", "Profile", "Policies", "Tax", "Status"],
+    },
+    HSE: {
+      icon: "shield",
+      title: "HSE Dashboard",
+      subtitle: "Safety and compliance view for training records, certificates, and safety readiness.",
+      tiles: [
+        ["Training Submitted", "31"],
+        ["Pending HSE Review", "9"],
+        ["Rejected Certificates", "2"],
+        ["Safety Ready", "24"],
+      ],
+      focus: ["Training certificate approval", "Safety orientation completion", "Expired or rejected records", "Site access readiness"],
+      queueTitle: "HSE Review Queue",
+      columns: ["Worker", "Site", "Role", "Training", "HSE", "Status"],
+    },
+    Supervisor: {
+      icon: "hardhat",
+      title: "Supervisor Dashboard",
+      subtitle: "Site-level readiness view for workers assigned to a supervisor or location.",
+      tiles: [
+        ["Assigned Workers", "18"],
+        ["Ready for Site", "11"],
+        ["Blocked", "4"],
+        ["Starting This Week", "6"],
+      ],
+      focus: ["Assigned worker progress", "Site-readiness blockers", "Missing documents", "Supervisor follow-up actions"],
+      queueTitle: "Supervisor Worker Readiness",
+      columns: ["Worker", "Site", "Role", "Training", "Supervisor", "Status"],
+    },
+  };
+
+  if (activeRole === "HR") return <HRDashboard onChangeRole={onChangeRole} onSignOut={onSignOut} />;
+  if (activeRole === "HSE") return <HSEDashboard onChangeRole={onChangeRole} onSignOut={onSignOut} />;
+  if (activeRole === "Supervisor") return <SupervisorDashboard onChangeRole={onChangeRole} onSignOut={onSignOut} />;
+
+  const config = dashboardConfig[activeRole] || dashboardConfig.Supervisor;
+
+  const valueForColumn = (worker, column) => {
+    const map = {
+      Worker: worker.name,
+      Site: worker.site,
+      Role: worker.role,
+      Profile: worker.profile,
+      Policies: worker.policies,
+      Tax: worker.tax,
+      Training: worker.training,
+      HSE: worker.hse,
+      Supervisor: worker.supervisor,
+      Status: worker.status,
+    };
+    return map[column] || "—";
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-100 p-4 text-slate-900">
+      <div className="mx-auto max-w-7xl overflow-hidden rounded-3xl bg-white shadow-xl">
+        <div className="flex items-center justify-between border-b bg-slate-900 px-6 py-4 text-white">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15"><Icon name={config.icon} className="h-5 w-5" /></div>
+            <div>
+              <div className="text-sm text-white/70">SharePoint Mock Site</div>
+              <div className="font-semibold">{config.title}</div>
+            </div>
+          </div>
+          <div className="flex gap-3">
+            <Button onClick={onChangeRole} variant="outline" className="rounded-xl border-white/30 bg-white/10 text-white hover:bg-white/20">Switch role</Button>
+            <Button onClick={onChangeRole} variant="outline" className="rounded-xl border-white/30 bg-white/10 text-white hover:bg-white/20">{activeRole || "Worker"}</Button><Button onClick={onSignOut} variant="outline" className="rounded-xl border-white/30 bg-white/10 text-white hover:bg-white/20">Sign out</Button>
+          </div>
+        </div>
+        <div className="p-6">
+          <div className="mb-6">
+            <h1 className="text-3xl font-bold">{config.title}</h1>
+            <p className="mt-2 text-slate-600">{config.subtitle}</p>
+          </div>
+          <div className="grid gap-4 md:grid-cols-4">
+            {config.tiles.map(([label, value]) => <TrackingTile key={label} label={label} value={value} />)}
+          </div>
+          <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_2fr]">
+            <Card className="rounded-3xl">
+              <CardContent className="p-6">
+                <h2 className="mb-4 text-xl font-bold">Role Focus</h2>
+                <div className="space-y-3">
+                  {config.focus.map((item) => <div key={item} className="flex items-center gap-3 rounded-2xl bg-slate-50 p-3 text-sm"><Icon name="check" className="h-5 w-5" />{item}</div>)}
+                </div>
+              </CardContent>
+            </Card>
+            <Card className="rounded-3xl">
+              <CardContent className="p-6">
+                <h2 className="mb-4 text-xl font-bold">{config.queueTitle}</h2>
+                <div className="overflow-hidden rounded-2xl border">
+                  <table className="w-full text-left text-sm">
+                    <thead className="bg-slate-50 text-slate-500">
+                      <tr>{config.columns.map((column) => <th key={column} className="px-4 py-3 font-semibold">{column}</th>)}</tr>
+                    </thead>
+                    <tbody>
+                      {demoWorkers.map((worker) => (
+                        <tr key={worker.name} className="border-t">
+                          {config.columns.map((column) => <td key={column} className="px-4 py-3">{valueForColumn(worker, column)}</td>)}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MockSharePointChrome({ children, onSignOut, profile, activeRole, onChangeRole }) {
+  return (
+    <div className="min-h-screen bg-slate-100 p-4 text-slate-900"><div className="mx-auto max-w-7xl overflow-hidden rounded-3xl bg-white shadow-xl">
+      <div className="flex items-center justify-between border-b bg-slate-900 px-6 py-4 text-white"><div className="flex items-center gap-3"><div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 font-bold">SP</div><div><div className="text-sm text-white/70">SharePoint Mock Site</div><div className="font-semibold">Employee Orientation Portal</div>{profile?.hiredRole && <div className="text-xs text-white/60">{profile.workerName} · {profile.hiredRole}{profile.unionTrade ? ` · ${profile.unionTrade}` : ""}{profile.unionTradeLevel ? ` (${profile.unionTradeLevel})` : ""}</div>}</div></div><div className="flex items-center gap-3"><div className="flex items-center gap-2 rounded-full bg-white/10 px-3 py-2 text-sm"><Icon name="lock" className="h-4 w-4" /> Secure internal access</div><Button onClick={onSignOut} variant="outline" className="rounded-xl border-white/30 bg-white/10 text-white hover:bg-white/20">Sign out</Button></div></div>
+      <div className="flex border-b bg-white px-6 py-3 text-sm"><div className="flex flex-wrap gap-6"><span className="font-semibold">Home</span><span>Policies</span><span>Government ID</span><span>Tax Documents</span><span>Training Records</span><span>Orientation</span><span>Knowledge Check</span><span>Help</span></div></div>
+      {children}
+    </div></div>
+  );
+}
+
+function WelcomeScreen({ onNext }) {
+  return <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}><Card className="rounded-3xl"><CardContent className="p-8"><div className="mb-4 inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-sm font-medium"><Icon name="user" className="h-4 w-4" /> New employee view</div><h1 className="text-4xl font-bold tracking-tight">Welcome to Company Orientation</h1><p className="mt-4 max-w-2xl text-lg text-slate-600">This secure portal guides employees through required policies, government ID verification, driving privilege requirements, tax documentation, training certificate uploads, orientation presentation, and final knowledge check.</p><div className="mt-8 grid gap-4 md:grid-cols-3"><div className="rounded-2xl border p-4"><Icon name="file" className="mb-3 h-7 w-7" /><div className="font-semibold">Review policies</div><p className="text-sm text-slate-500">Read-only company policy documents.</p></div><div className="rounded-2xl border p-4"><Icon name="idCard" className="mb-3 h-7 w-7" /><div className="font-semibold">Upload government ID</div><p className="text-sm text-slate-500">Submit approved ID and driving information.</p></div><div className="rounded-2xl border p-4"><Icon name="certificate" className="mb-3 h-7 w-7" /><div className="font-semibold">Upload training records</div><p className="text-sm text-slate-500">Submit required certificates for review.</p></div></div><Button onClick={onNext} className="mt-8 rounded-2xl px-6 py-6 text-base">Start Orientation <Icon name="arrowRight" className="ml-2 h-5 w-5" /></Button></CardContent></Card></motion.div>;
+}
+
+function PoliciesScreen({ reviewed, setReviewed, onNext }) {
+  return <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}><Card className="rounded-3xl"><CardContent className="p-8"><h2 className="text-3xl font-bold">Step 1: Review Company Policies</h2><p className="mt-2 text-slate-600">Employees review the required policy documents. Files are read-only and controlled by HR/Admin.</p><div className="mt-6 grid gap-3">{policyDocs.map((doc) => <div key={doc} className="flex items-center justify-between rounded-2xl border p-4"><div className="flex items-center gap-3"><Icon name="file" className="h-5 w-5" /><div><div className="font-semibold">{doc}</div><div className="text-sm text-slate-500">PDF · Read-only · Current version</div></div></div><Button variant="outline" className="rounded-xl">Open</Button></div>)}</div><label className="mt-6 flex items-center gap-3 rounded-2xl bg-slate-50 p-4 text-sm"><input type="checkbox" checked={reviewed} onChange={(e) => setReviewed(e.target.checked)} className="h-5 w-5" />I have reviewed the required policy documents listed above.</label><Button disabled={!reviewed} onClick={onNext} className="mt-6 rounded-2xl px-6 py-6 text-base">Continue to Acknowledgement <Icon name="arrowRight" className="ml-2 h-5 w-5" /></Button></CardContent></Card></motion.div>;
+}
+
+function AcknowledgementScreen({ acknowledged, setAcknowledged, onNext }) {
+  return <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}><Card className="rounded-3xl"><CardContent className="p-8"><h2 className="text-3xl font-bold">Step 2: Policy Acknowledgement</h2><p className="mt-2 text-slate-600">This simulates a Microsoft Form or Power Apps acknowledgement form.</p><div className="mt-6 rounded-2xl border bg-slate-50 p-6"><div className="mb-4 text-sm font-semibold text-slate-500">Acknowledgement Statement</div><p className="text-lg leading-relaxed">I acknowledge that I have reviewed and understand the company policies assigned to me. I understand that I am responsible for following the current version of these policies.</p><label className="mt-6 flex items-center gap-3 rounded-2xl bg-white p-4 text-sm"><input type="checkbox" checked={acknowledged} onChange={(e) => setAcknowledged(e.target.checked)} className="h-5 w-5" />I agree and submit my acknowledgement.</label></div><Button disabled={!acknowledged} onClick={onNext} className="mt-6 rounded-2xl px-6 py-6 text-base">Submit Acknowledgement <Icon name="arrowRight" className="ml-2 h-5 w-5" /></Button></CardContent></Card></motion.div>;
+}
+
+function UploadChecklist({ items, completedMap, setCompletedMap, libraryName, reviewer }) {
+  return <div className="mt-6 grid gap-3">{items.map((item) => { const uploaded = completedMap?.[item] === true; return <div key={item} className="rounded-2xl border p-4"><div className="flex items-start justify-between gap-4"><div className="flex items-start gap-3"><Icon name={uploaded ? "check" : "upload"} className="mt-1 h-5 w-5" /><div><div className="font-semibold">{item}</div><div className="text-sm text-slate-500">Destination: {libraryName} · Status: {uploaded ? `Submitted for ${reviewer} review` : "Required"}</div></div></div><Button variant={uploaded ? "outline" : "default"} className="rounded-xl" onClick={() => setCompletedMap({ ...completedMap, [item]: !uploaded })}>{uploaded ? "Remove Demo Upload" : "Upload File"}</Button></div></div>; })}</div>;
+}
+
+function GovernmentIdScreen({ governmentIdDocs, setGovernmentIdDocs, drivingPrivileges, setDrivingPrivileges, drivingProvince, setDrivingProvince, driversAbstractComplete, setDriversAbstractComplete, onNext }) {
+  const complete = isGovernmentIdStepComplete({ governmentIdDocs, drivingPrivileges, drivingProvince, driversAbstractComplete });
+  const setDrivingAnswer = (value) => {
+    setDrivingPrivileges(value);
+    if (value === "no") {
+      setDrivingProvince("");
+      setDriversAbstractComplete(false);
+    }
+  };
+  return <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}><Card className="rounded-3xl"><CardContent className="p-8"><h2 className="text-3xl font-bold">Government ID handled during profile setup</h2><p className="mt-2 text-slate-600">Employees upload approved government ID. If company vehicle or equipment driving privileges are required, the worker completes a province-specific driver’s abstract form.</p><UploadChecklist items={requiredGovernmentIdDocs} completedMap={governmentIdDocs} setCompletedMap={setGovernmentIdDocs} libraryName="Government ID Verification" reviewer="HR/Admin" /><div className="mt-6 rounded-2xl border p-5"><div className="mb-3 flex items-center gap-2 font-semibold"><Icon name="vehicle" className="h-5 w-5" /> Driving Privileges</div><p className="mb-4 text-sm text-slate-600">Will the worker need driving privileges for company vehicles or equipment?</p><div className="flex gap-4"><label className="flex items-center gap-2"><input type="radio" checked={drivingPrivileges === "yes"} onChange={() => setDrivingAnswer("yes")} /> Yes</label><label className="flex items-center gap-2"><input type="radio" checked={drivingPrivileges === "no"} onChange={() => setDrivingAnswer("no")} /> No</label></div>{drivingPrivileges === "yes" && <div className="mt-5 grid gap-4 rounded-2xl bg-slate-50 p-4"><div><label className="mb-1 block text-sm font-medium text-slate-700">Province / Territory for Driver’s Abstract *</label><select className="w-full rounded-2xl border bg-white px-4 py-3 text-sm outline-none focus:border-slate-900" value={drivingProvince} onChange={(e) => setDrivingProvince(e.target.value)}><option value="">Select province or territory</option>{provinces.map((province) => <option key={province} value={province}>{province}</option>)}</select></div><div className="rounded-2xl border bg-white p-4"><div className="mb-2 font-semibold">Province-Specific Driver’s Abstract Form</div><p className="text-sm text-slate-600">This represents a fillable PDF form that would be selected based on the province or territory chosen above.</p><div className="mt-3 rounded-xl bg-slate-100 p-3 text-sm">Fillable PDF: {drivingProvince ? `${drivingProvince} Driver Abstract Authorization.pdf` : "Select a province to load the correct form"}</div><label className="mt-4 flex items-center gap-3 text-sm"><input type="checkbox" checked={driversAbstractComplete} onChange={(e) => setDriversAbstractComplete(e.target.checked)} />I completed and submitted the driver’s abstract authorization form.</label></div></div>}</div><Button disabled={!complete} onClick={onNext} className="mt-6 rounded-2xl px-6 py-6 text-base">Continue to Tax Documents <Icon name="arrowRight" className="ml-2 h-5 w-5" /></Button>{!complete && <p className="mt-3 text-sm text-slate-500">Upload approved government ID and complete driving requirements, if applicable, to continue.</p>}</CardContent></Card></motion.div>;
+}
+
+function TaxDocumentsScreen({ taxDocs, setTaxDocs, onNext }) {
+  const complete = areRequiredItemsComplete(requiredTaxDocs, taxDocs);
+  return <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}><Card className="rounded-3xl"><CardContent className="p-8"><h2 className="text-3xl font-bold">Step 3: Submit Tax Documentation</h2><p className="mt-2 text-slate-600">Employees upload required Canadian payroll tax documents. In the live SharePoint build, these files should go to a restricted tax document library visible only to Payroll/HR reviewers.</p><div className="mt-5 rounded-2xl bg-slate-50 p-4 text-sm text-slate-600">Demo example: Federal TD1 and provincial/territorial TD1 are tracked as separate required uploads.</div><UploadChecklist items={requiredTaxDocs} completedMap={taxDocs} setCompletedMap={setTaxDocs} libraryName="Submitted Tax Forms" reviewer="Payroll" /><Button disabled={!complete} onClick={onNext} className="mt-6 rounded-2xl px-6 py-6 text-base">Continue to Training Records <Icon name="arrowRight" className="ml-2 h-5 w-5" /></Button>{!complete && <p className="mt-3 text-sm text-slate-500">Upload all required tax documents to continue.</p>}</CardContent></Card></motion.div>;
+}
+
+function TrainingRecordsScreen({ trainingRecords, setTrainingRecords, onNext }) {
+  const complete = areRequiredItemsComplete(requiredTrainingRecords, trainingRecords);
+  return <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}><Card className="rounded-3xl"><CardContent className="p-8"><h2 className="text-3xl font-bold">Step 4: Upload Training Records</h2><p className="mt-2 text-slate-600">Employees upload required training certificates. The automation records each certificate against the employee orientation tracking record and routes it for review.</p><UploadChecklist items={requiredTrainingRecords} completedMap={trainingRecords} setCompletedMap={setTrainingRecords} libraryName="Training Certificates" reviewer="HR/Safety" /><Button disabled={!complete} onClick={onNext} className="mt-6 rounded-2xl px-6 py-6 text-base">Continue to PowerPoint <Icon name="arrowRight" className="ml-2 h-5 w-5" /></Button>{!complete && <p className="mt-3 text-sm text-slate-500">Upload all required training records to continue.</p>}</CardContent></Card></motion.div>;
+}
+
+function PresentationScreen({ onNext }) {
+  return <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}><Card className="rounded-3xl"><CardContent className="p-8"><h2 className="text-3xl font-bold">Step 5: Orientation PowerPoint</h2><p className="mt-2 text-slate-600">This area represents an embedded PowerPoint file using the SharePoint File Viewer web part.</p><div className="mt-6 overflow-hidden rounded-3xl border bg-slate-900 text-white"><div className="flex items-center justify-between border-b border-white/10 px-5 py-3 text-sm"><span>Orientation_Presentation.pptx</span><span>View only</span></div><div className="grid min-h-[320px] place-items-center p-8 text-center"><div><Icon name="presentation" className="mx-auto mb-5 h-16 w-16" /><div className="text-3xl font-bold">Company Orientation</div><p className="mt-3 max-w-xl text-white/70">Slide preview area: safety, workplace expectations, reporting procedures, HR contacts, and next steps.</p></div></div></div><Button onClick={onNext} className="mt-6 rounded-2xl px-6 py-6 text-base">I Finished the Presentation <Icon name="arrowRight" className="ml-2 h-5 w-5" /></Button></CardContent></Card></motion.div>;
+}
+
+function QuizScreen({ selected, setSelected, onSubmit }) {
+  const allAnswered = quizQuestions.every((_, index) => selected[index] !== undefined);
+  return <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}><Card className="rounded-3xl"><CardContent className="p-8"><h2 className="text-3xl font-bold">Step 6: Knowledge Check</h2><p className="mt-2 text-slate-600">This simulates a Microsoft Forms quiz embedded at the end of the orientation process.</p><div className="mt-6 space-y-5">{quizQuestions.map((item, i) => <div key={item.q} className="rounded-2xl border p-5"><div className="font-semibold">{i + 1}. {item.q}</div><div className="mt-3 grid gap-2">{item.options.map((opt, idx) => <label key={opt} className="flex items-center gap-3 rounded-xl bg-slate-50 p-3 text-sm"><input type="radio" name={`q-${i}`} checked={selected[i] === idx} onChange={() => setSelected({ ...selected, [i]: idx })} />{opt}</label>)}</div></div>)}</div><Button disabled={!allAnswered} onClick={onSubmit} className="mt-6 rounded-2xl px-6 py-6 text-base">Submit Quiz <Icon name="arrowRight" className="ml-2 h-5 w-5" /></Button>{!allAnswered && <p className="mt-3 text-sm text-slate-500">Answer all questions to submit the quiz.</p>}</CardContent></Card></motion.div>;
+}
+
+function TrackingTile({ label, value }) {
+  return <div className="rounded-xl bg-slate-50 p-3"><div className="text-xs text-slate-500">{label}</div><div className="font-semibold">{value}</div></div>;
+}
+
+function CompleteScreen({ score, passed, onReset, governmentIdDocs, drivingPrivileges, drivingProvince, driversAbstractComplete, taxDocs, trainingRecords, profile }) {
+  const governmentIdComplete = isGovernmentIdStepComplete({ governmentIdDocs, drivingPrivileges, drivingProvince, driversAbstractComplete });
+  const taxComplete = areRequiredItemsComplete(requiredTaxDocs, taxDocs);
+  const trainingComplete = areRequiredItemsComplete(requiredTrainingRecords, trainingRecords);
+  const finalComplete = passed && governmentIdComplete && taxComplete && trainingComplete;
+  return <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}><Card className="rounded-3xl"><CardContent className="p-8">{finalComplete ? <><div className="mb-4 inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-sm font-medium"><Icon name="check" className="h-4 w-4" /> Orientation complete</div><h2 className="text-3xl font-bold">You have completed orientation.</h2><p className="mt-2 text-slate-600">Quiz score: {score}% · Your completion record has been updated for HR, Payroll, and Safety review.</p></> : <><div className="mb-4 inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-sm font-medium"><Icon name="alert" className="h-4 w-4" /> Follow-up required</div><h2 className="text-3xl font-bold">Orientation is not fully complete.</h2><p className="mt-2 text-slate-600">Quiz score: {score}% · The employee would be routed back to complete missing or failed items.</p></>}<div className="mt-6 rounded-2xl border p-5"><div className="mb-3 flex items-center gap-2 font-semibold"><Icon name="chart" className="h-5 w-5" /> HR Tracking Record</div><div className="grid gap-3 md:grid-cols-3 xl:grid-cols-4"><TrackingTile label="Worker" value={profile.workerName || "Captured"} /><TrackingTile label="Hired Role" value={profile.hiredRole || "Captured"} /><TrackingTile label="Union Role" value={profile.unionRole === "yes" ? "Yes" : "No"} />{profile.unionRole === "yes" && <TrackingTile label="Union Local" value={profile.unionLocalDetails || "Captured"} />}{profile.unionRole === "yes" && <TrackingTile label="Trade" value={profile.unionTrade || "Captured"} />}{profile.unionRole === "yes" && <TrackingTile label="Trade Level" value={profile.unionTradeLevel || "Captured"} />}<TrackingTile label="Policies" value="Acknowledged" /><TrackingTile label="Government ID" value={governmentIdComplete ? "Submitted" : "Missing"} /><TrackingTile label="Driving Privileges" value={drivingPrivileges === "yes" ? `Yes${drivingProvince ? ` · ${drivingProvince}` : ""}` : "No"} /><TrackingTile label="Driver Abstract" value={drivingPrivileges === "yes" ? (driversAbstractComplete ? "Submitted" : "Missing") : "Not Required"} /><TrackingTile label="Tax Docs" value={taxComplete ? "Submitted" : "Missing"} /><TrackingTile label="Training Records" value={trainingComplete ? "Submitted" : "Missing"} /><TrackingTile label="Presentation" value="Reviewed" /><TrackingTile label="Quiz Score" value={`${score}%`} /><TrackingTile label="Status" value={finalComplete ? "Complete" : "Follow-up Required"} /></div></div><div className="mt-6 grid gap-4 md:grid-cols-3"><div className="rounded-2xl border p-5"><div className="mb-3 flex items-center gap-2 font-semibold"><Icon name="idCard" className="h-5 w-5" /> Government ID & Driving</div><div className="space-y-2 text-sm"><div className="flex items-center justify-between rounded-xl bg-slate-50 p-3"><span>Approved Government ID</span><span className="font-semibold">{governmentIdDocs?.["Approved Government ID"] ? "Uploaded" : "Missing"}</span></div><div className="flex items-center justify-between rounded-xl bg-slate-50 p-3"><span>Driving Privileges</span><span className="font-semibold">{drivingPrivileges === "yes" ? "Required" : "Not Required"}</span></div>{drivingPrivileges === "yes" && <div className="flex items-center justify-between rounded-xl bg-slate-50 p-3"><span>{drivingProvince || "Province"} Driver Abstract</span><span className="font-semibold">{driversAbstractComplete ? "Submitted" : "Missing"}</span></div>}</div></div><div className="rounded-2xl border p-5"><div className="mb-3 flex items-center gap-2 font-semibold"><Icon name="tax" className="h-5 w-5" /> Tax Documentation Detail</div><div className="space-y-2 text-sm">{requiredTaxDocs.map((doc) => <div key={doc} className="flex items-center justify-between rounded-xl bg-slate-50 p-3"><span>{doc}</span><span className="font-semibold">{taxDocs[doc] ? "Uploaded" : "Missing"}</span></div>)}</div></div><div className="rounded-2xl border p-5"><div className="mb-3 flex items-center gap-2 font-semibold"><Icon name="certificate" className="h-5 w-5" /> Training Record Detail</div><div className="space-y-2 text-sm">{requiredTrainingRecords.map((record) => <div key={record} className="flex items-center justify-between rounded-xl bg-slate-50 p-3"><span>{record}</span><span className="font-semibold">{trainingRecords[record] ? "Uploaded" : "Missing"}</span></div>)}</div></div></div><Button onClick={onReset} variant="outline" className="mt-6 rounded-2xl px-6 py-6 text-base"><Icon name="reset" className="mr-2 h-5 w-5" /> Restart Demo</Button></CardContent></Card></motion.div>;
+}
+
+export default function SharePointOrientationMockSite() {
+  const initialState = getInitialOrientationState();
+  const [isAuthenticated, setIsAuthenticated] = useState(initialState.isAuthenticated);
+  const [profileComplete, setProfileComplete] = useState(initialState.profileComplete);
+  const [profile, setProfile] = useState(initialState.profile);
+  const [activeRole, setActiveRole] = useState(null);
+  const [currentIndex, setCurrentIndex] = useState(initialState.currentIndex);
+  const [reviewed, setReviewed] = useState(initialState.reviewed);
+  const [acknowledged, setAcknowledged] = useState(initialState.acknowledged);
+  const [governmentIdDocs, setGovernmentIdDocs] = useState(initialState.governmentIdDocs);
+  const [drivingPrivileges, setDrivingPrivileges] = useState(initialState.drivingPrivileges);
+  const [drivingProvince, setDrivingProvince] = useState(initialState.drivingProvince);
+  const [driversAbstractComplete, setDriversAbstractComplete] = useState(initialState.driversAbstractComplete);
+  const [taxDocs, setTaxDocs] = useState(initialState.taxDocs);
+  const [trainingRecords, setTrainingRecords] = useState(initialState.trainingRecords);
+  const [selected, setSelected] = useState(initialState.selected);
+  const [score, setScore] = useState(initialState.score);
+  const passed = score !== null && score >= 80;
+  const completionPercent = useMemo(() => getCompletionPercent(currentIndex), [currentIndex]);
+  const next = () => setCurrentIndex((i) => Math.min(i + 1, steps.length - 1));
+  const reset = () => {
+    const resetState = getInitialOrientationState();
+    setCurrentIndex(resetState.currentIndex);
+    setReviewed(resetState.reviewed);
+    setAcknowledged(resetState.acknowledged);
+    setGovernmentIdDocs(resetState.governmentIdDocs);
+    setDrivingPrivileges(resetState.drivingPrivileges);
+    setDrivingProvince(resetState.drivingProvince);
+    setDriversAbstractComplete(resetState.driversAbstractComplete);
+    setTaxDocs(resetState.taxDocs);
+    setTrainingRecords(resetState.trainingRecords);
+    setSelected(resetState.selected);
+    setScore(resetState.score);
+  };
+  const submitQuiz = () => {
+    setScore(calculateQuizScore(selected));
+    setCurrentIndex(steps.length - 1);
+  };
+  const signOut = () => {
+    const resetState = getInitialOrientationState();
+    setIsAuthenticated(false);
+    setProfileComplete(resetState.profileComplete);
+    setProfile(resetState.profile);
+    setActiveRole(null);
+    reset();
+  };
+  const startOrientationFromProfile = () => {
+    if (!isProfileComplete(profile)) return;
+    setProfileComplete(true);
+    setCurrentIndex(0);
+  };
+  const renderScreen = () => {
+    switch (steps[currentIndex].id) {
+      case "welcome": return <WelcomeScreen onNext={next} />;
+      case "policies": return <PoliciesScreen reviewed={reviewed} setReviewed={setReviewed} onNext={next} />;
+      case "acknowledge": return <AcknowledgementScreen acknowledged={acknowledged} setAcknowledged={setAcknowledged} onNext={next} />;
+      
+      case "taxDocs": return <TaxDocumentsScreen taxDocs={taxDocs} setTaxDocs={setTaxDocs} onNext={next} />;
+      case "trainingRecords": return <TrainingRecordsScreen trainingRecords={trainingRecords} setTrainingRecords={setTrainingRecords} onNext={next} />;
+      case "presentation": return <PresentationScreen onNext={next} />;
+      case "quiz": return <QuizScreen selected={selected} setSelected={setSelected} onSubmit={submitQuiz} />;
+      case "complete": return <CompleteScreen score={score ?? 0} passed={passed} onReset={reset} governmentIdDocs={{ "Approved Government ID": profile.governmentIdUploaded }} drivingPrivileges={profile.drivingPrivileges} drivingProvince={profile.drivingProvince} driversAbstractComplete={profile.driversAbstractComplete} taxDocs={taxDocs} trainingRecords={trainingRecords} profile={profile} />;
+      default: return null;
+    }
+  };
+  if (!isAuthenticated) return <SecureLoginScreen onLogin={() => setIsAuthenticated(true)} />;
+  if (!activeRole) return <RoleSelectionScreen onSelectRole={setActiveRole} onSignOut={signOut} />;
+  if (activeRole !== "Worker") return <RoleDashboard activeRole={activeRole} onChangeRole={() => setActiveRole(null)} onSignOut={signOut} />;
+  if (!profileComplete) return <ProfileSetupScreen profile={profile} setProfile={setProfile} onStartOrientation={startOrientationFromProfile} />;
+  return <MockSharePointChrome onSignOut={signOut} profile={profile} activeRole={activeRole} onChangeRole={() => setActiveRole(null)}><div className="grid gap-6 p-6 lg:grid-cols-[330px_1fr]"><aside className="space-y-4"><Card className="rounded-3xl"><CardContent className="p-5"><div className="mb-3 flex items-center justify-between"><div><div className="text-sm font-semibold">Orientation Progress</div><div className="text-xs text-slate-500">Demo user: {profile.workerName || "Alex Employee"}</div></div><div className="text-lg font-bold">{completionPercent}%</div></div><div className="h-3 overflow-hidden rounded-full bg-slate-100"><div className="h-full bg-slate-900 transition-all" style={{ width: `${completionPercent}%` }} /></div></CardContent></Card><div className="grid gap-3">{steps.map((step, index) => <ProgressStep key={step.id} step={step} index={index} currentIndex={currentIndex} onClick={setCurrentIndex} />)}</div><Card className="rounded-3xl bg-slate-50"><CardContent className="p-5"><div className="text-sm font-semibold">Automation shown in demo</div><p className="mt-2 text-sm text-slate-600">Acknowledgement, government ID uploads, driver abstract requirements, tax uploads, training uploads, and quiz submission update the SharePoint tracking list and notify HR, Payroll, or Safety when review is required.</p></CardContent></Card></aside><main>{renderScreen()}</main></div></MockSharePointChrome>;
+}
